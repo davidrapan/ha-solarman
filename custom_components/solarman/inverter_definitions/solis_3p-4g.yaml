@@ -94,7 +94,7 @@ parameters:
         registers: [3051]
         configurable:
           min: 0
-          max: 110
+          max: 100
           step: 0.1
         range:
           min: 0
