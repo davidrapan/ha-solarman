@@ -1,7 +1,7 @@
 from unittest.mock import patch, AsyncMock
 
 import pytest
-from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_INTEGRATION_DISCOVERY
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -54,6 +54,17 @@ async def test_unknown_device_shows_user_form_with_unique_id_set(hass):
     assert result["step_id"] == "user"
     flow = next(f for f in hass.config_entries.flow.async_progress() if f["flow_id"] == result["flow_id"])
     assert flow["context"]["unique_id"] == "e8:fd:f8:11:22:33"
+
+
+@pytest.mark.asyncio
+async def test_ignored_entry_with_same_mac_aborts_rediscovery(hass):
+    entry = MockConfigEntry(domain=DOMAIN, title="Ignored logger", unique_id="e8:fd:f8:11:22:33",
+                            source=SOURCE_IGNORE, options={CONF_HOST: "192.168.1.10"})
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY}, data=DISCOVERY)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured_device"
 
 
 from custom_components.solarman.const import CONF_TRANSPORT
