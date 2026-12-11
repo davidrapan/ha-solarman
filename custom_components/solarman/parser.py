@@ -59,11 +59,6 @@ class ParameterParser:
             self._is_single_code = is_single_code
             self._code = items_codes[0]
 
-        l = (lambda x, y: y - x > self._min_span) if self._min_span > -1 else (lambda x, y: False)
-
-        self._lambda = lambda x, y, z: l(x[1], y[1]) or y[1] - z[1] >= self._max_size
-        self._lambda_code_aware = lambda x, y, z: x[0] != y[0] or self._lambda(x, y, z)
-
         return self
 
     def is_valid(self, parameters):
@@ -94,21 +89,67 @@ class ParameterParser:
             return self._requests
 
         registers = []
+        values = []
 
         for i in self._items:
             if self.is_requestable(i) and self.is_scheduled(i, runtime):
                 self.set_state(i["key"], self.default_from_unit_of_measurement(i))
                 if "registers" in i:
+                    code = get_code(i, "read")
                     for r in sorted(i["registers"]):
-                        if (register := (get_code(i, "read"), r)) and not register in registers:
+                        if (register := (code, r)) and not register in registers:
                             bisect.insort(registers, register)
+                    # Registers that make up one value (e.g. the low and high word of a 32-bit power) must be read in the same request,
+                    # otherwise the value is put together from two readings taken at different moments. An item with sensors is
+                    # made of several values, each with its own registers.
+                    for value in ([s.get("registers") or [] for s in i["sensors"]] if "sensors" in i else [i["registers"]]):
+                        if len(value) > 1:
+                            values.append([(code, r) for r in value])
 
         if len(registers) == 0:
             return []
 
-        groups = group_when(registers, self._lambda if self._is_single_code or all_same([r[0] for r in registers]) else self._lambda_code_aware)
+        return [create_request(self._code if self._is_single_code else r[0][0], r[0][1], r[-1][1]) for r in self.group_registers(registers, values)]
 
-        return [create_request(self._code if self._is_single_code else r[0][0], r[0][1], r[-1][1]) for r in groups]
+    def group_registers(self, registers, values):
+        """Group sorted registers into requests like before, but never cut between the registers of one value"""
+        size = len(registers)
+        position = {r: k for k, r in enumerate(registers)}
+
+        # inside[k] is true when a value has registers on both sides of the boundary between registers[k] and registers[k + 1]
+        marks = [0] * size
+        for value in values:
+            if (first := min(position[r] for r in value)) != (last := max(position[r] for r in value)):
+                marks[first] += 1
+                marks[last] -= 1
+        inside, count = [], 0
+        for k in range(size):
+            count += marks[k]
+            inside.append(count > 0)
+
+        groups, start, k = [], 0, 0
+        while k < size - 1:
+            a, b = registers[k], registers[k + 1]
+            cut = None
+            if a[0] != b[0]:
+                cut = k
+            elif b[1] - registers[start][1] >= self._max_size:
+                # Too large for one request: cut at the last boundary that doesn't split a value
+                if (cut := next((j for j in range(k, start - 1, -1) if not inside[j]), None)) is None:
+                    cut = k
+                    _LOGGER.debug(f"group_registers: a value spans more than {self._max_size} registers around {a[1]}..{b[1]} and is split")
+            elif self._min_span > -1 and b[1] - a[1] > self._min_span and not inside[k]:
+                cut = k
+            if cut is None:
+                k += 1
+                continue
+            groups.append(registers[start:cut + 1])
+            start = cut + 1
+            if cut == k:
+                k += 1
+        groups.append(registers[start:])
+
+        return groups
 
     def reset(self):
         self._previous_result = {}
