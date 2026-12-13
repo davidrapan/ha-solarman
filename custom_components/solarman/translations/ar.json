@@ -1,0 +1,128 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "تم إعداد الجهاز مسبقًا",
+      "already_configured_device": "تم إعداد الجهاز مسبقًا",
+      "already_in_progress": "عملية الإعداد قيد التنفيذ بالفعل"
+    },
+    "error": {
+      "cannot_connect": "فشل الاتصال",
+      "invalid_host": "اسم المضيف أو عنوان IP غير صالح",
+      "timeout_connect": "انتهت مهلة إنشاء الاتصال",
+      "unknown": "خطأ غير متوقع"
+    },
+    "step": {
+      "user": {
+        "title": "إعداد العاكس",
+        "data": {
+          "name": "اسم الجهاز",
+          "host": "اسم المضيف أو عنوان IP",
+          "port": "المنفذ",
+          "transport": "بروتوكول النقل",
+          "lookup_file": "الملف التعريفي"
+        },
+        "data_description": {
+          "name": "سيُضاف هذا الاسم في بداية أسماء جميع المستشعرات (غيّره كما تشاء)",
+          "host": "اسم المضيف أو عنوان IP للجهاز المراد الاتصال به",
+          "port": "منفذ (8899) الجهاز المراد الاتصال به",
+          "transport": "بروتوكول النقل المستخدم أثناء الاتصال بالجهاز",
+          "lookup_file": "ملف yaml الذي يحتوي على تعريفات معلمات العاكس"
+        },
+        "sections": {
+          "additional_options": {
+            "name": "خيارات إضافية",
+            "data": {
+              "mod": "المُعدِّل",
+              "mppt": "عدد وحدات MPPT",
+              "phase": "عدد الأطوار",
+              "pack": "عدد حزم البطاريات",
+              "battery_nominal_voltage": "الجهد الاسمي لبطارية الليثيوم أيون",
+              "battery_life_cycle_rating": "عدد دورات الحياة المتوقعة لبطارية الليثيوم أيون",
+              "mb_slave_id": "معرّف Modbus التابع (عادةً 1)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "فشل الاتصال",
+      "invalid_host": "اسم المضيف أو عنوان IP غير صالح",
+      "timeout_connect": "انتهت مهلة إنشاء الاتصال",
+      "unknown": "خطأ غير متوقع"
+    },
+    "step": {
+      "init": {
+        "title": "إعداد العاكس",
+        "data": {
+          "host": "اسم المضيف أو عنوان IP",
+          "port": "المنفذ",
+          "transport": "بروتوكول النقل",
+          "lookup_file": "الملف التعريفي"
+        },
+        "data_description": {
+          "host": "اسم المضيف أو عنوان IP للجهاز المراد الاتصال به",
+          "port": "منفذ (8899) الجهاز المراد الاتصال به",
+          "transport": "بروتوكول النقل المستخدم أثناء الاتصال بالجهاز",
+          "lookup_file": "ملف yaml الذي يحتوي على تعريفات معلمات العاكس"
+        },
+        "sections": {
+          "additional_options": {
+            "name": "خيارات إضافية",
+            "data": {
+              "mod": "المُعدِّل",
+              "mppt": "عدد وحدات MPPT",
+              "phase": "عدد الأطوار",
+              "pack": "عدد حزم البطاريات",
+              "battery_nominal_voltage": "الجهد الاسمي لبطارية الليثيوم أيون",
+              "battery_life_cycle_rating": "عدد دورات الحياة المتوقعة لبطارية الليثيوم أيون",
+              "mb_slave_id": "معرّف Modbus التابع (عادةً 1)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "tcp": "TCP",
+        "udp": "UDP",
+        "modbus_tcp": "Modbus TCP",
+        "modbus_rtu": "Modbus RTU"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today_battery_charge": {
+        "name": "شحن البطارية اليوم"
+      },
+      "today_battery_discharge": {
+        "name": "تفريغ البطارية اليوم"
+      },
+      "today_battery_life_cycles": {
+        "name": "دورات حياة البطارية اليوم"
+      },
+      "today_energy_export": {
+        "name": "الطاقة المُصدَّرة اليوم"
+      },
+      "today_energy_import": {
+        "name": "الطاقة المستوردة اليوم"
+      },
+      "today_generation": {
+        "name": "التوليد اليوم"
+      },
+      "today_load_consumption": {
+        "name": "استهلاك الأحمال اليوم"
+      },
+      "today_losses": {
+        "name": "الفاقد اليوم"
+      },
+      "today_production": {
+        "name": "الإنتاج اليوم"
+      }
+    }
+  }
+}
