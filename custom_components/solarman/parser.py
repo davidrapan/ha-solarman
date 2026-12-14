@@ -364,13 +364,17 @@ class ParameterParser:
             if (temp := get_addr_value(data, code, r)) is None:
                 return
 
-            value += f.format(temp >> 12) + delimiter_digit + f.format(temp >> 8 & 0x0F) + delimiter_digit + f.format(temp >> 4 & 0x0F) + delimiter_digit + f.format(temp & 0x0F)
+            if "byte" in definition:
+                # One byte per register (e.g. Deye HV BMS versions: 0x0050, 0x0005 -> "5005")
+                value += ("{:02x}" if "hex" in definition else "{:02d}").format(temp & 0xFF)
+            else:
+                value += f.format(temp >> 12) + delimiter_digit + f.format(temp >> 8 & 0x0F) + delimiter_digit + f.format(temp >> 4 & 0x0F) + delimiter_digit + f.format(temp & 0x0F)
 
             if registers_count > 1:
                 value += delimiter_register
 
-        if value.endswith(delimiter_register):
-            value = value[:-1]
+        if delimiter_register and value.endswith(delimiter_register):
+            value = value[:-len(delimiter_register)]
 
         if (remove := definition.get("remove")) is not None:
             value = value.replace(remove, "")
