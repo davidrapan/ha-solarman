@@ -3165,6 +3165,43 @@ parameters:
         registers:
           [0x2730, 0x2731, 0x2732, 0x2733, 0x2734, 0x2735, 0x2736, 0x2737]
 
+      # HV (mod 1+) only: one byte per register, e.g. 0x0050, 0x0005 -> "5005"
+      - name: "Battery 1 BMS Software Version"
+        update_interval: 3600
+        attribute:
+        rule: 7
+        hex:
+        byte:
+        delimiter: { digit: "", register: "" }
+        registers: [[], [0x2773, 0x2774]]
+
+      - name: "Battery 1 BMU Software Version"
+        update_interval: 3600
+        attribute:
+        rule: 7
+        hex:
+        byte:
+        delimiter: { digit: "", register: "" }
+        registers: [[], [0x2775, 0x2776]]
+
+      - name: "Battery 1 BMS Hardware Version"
+        update_interval: 3600
+        attribute:
+        rule: 7
+        hex:
+        byte:
+        delimiter: { digit: "", register: "" }
+        registers: [[], [0x2779, 0x277A]]
+
+      - name: "Battery 1 BMU Hardware Version"
+        update_interval: 3600
+        attribute:
+        rule: 7
+        hex:
+        byte:
+        delimiter: { digit: "", register: "" }
+        registers: [[], [0x277B, 0x277C]]
+
       - name: "Battery 1 Voltage"
         class: "voltage"
         state_class: "measurement"
@@ -3259,6 +3296,10 @@ parameters:
             "Battery 1 MOS",
             "Battery 1 Software Version",
             "Battery 1 Hardware Version",
+            "Battery 1 BMS Software Version",
+            "Battery 1 BMU Software Version",
+            "Battery 1 BMS Hardware Version",
+            "Battery 1 BMU Hardware Version",
           ]
 
       - name: "Battery 1 SOH"
