@@ -188,11 +188,23 @@ class Solarman:
                 await self._write(response_frame)
         return do_continue
 
+    async def _read_rtu_frame(self) -> bytes:
+        header = await self._reader.readexactly(2)
+        _, func_code = header[0], header[1]
+        if func_code & 0x80:
+            return header + await self._reader.readexactly(3)
+        if func_code in (0x01, 0x02, 0x03, 0x04):
+            byte_count = await self._reader.readexactly(1)
+            return header + byte_count + await self._reader.readexactly(byte_count[0] + 2)
+        if func_code in (0x05, 0x06, 0x0F, 0x10):
+            return header + await self._reader.readexactly(6)
+        return header + await self._reader.read(1024)
+
     async def _keeper_loop(self):
         while True:
             try:
-                data = await self._reader.read(1024)
-            except ConnectionResetError:
+                data = await self._read_rtu_frame() if self.transport.endswith("rtu") else await self._reader.read(1024)
+            except (ConnectionResetError, asyncio.IncompleteReadError):
                 _LOGGER.debug(f"[{self.host}] Connection is reset by the peer. Will try to restart the connection")
                 break
             if data == b"":
