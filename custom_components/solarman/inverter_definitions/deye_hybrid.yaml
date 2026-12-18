@@ -2179,12 +2179,22 @@ parameters:
           - key: 0x0003
             value: "Both"
 
-      - name: Microinverter Export cut-off
-        platform: "switch"
+      - name: "Inverter output voltage"
+        description: "V120 reg 280 bits 0-3 (single-phase grid type)"
+        class: "enum"
         rule: 1
         registers: [0x0118]
-        value:
-          bit: 0
+        mask: 0x000F
+        lookup:
+          - key: 0
+            value: "230 V"
+          - key: 1
+            value: "220 V"
+          - key: 2
+            value: "240 V"
+          - key: 3
+            value: "200 V"
+        icon: "mdi:sine-wave"
 
       - name: Generator Peak shaving
         platform: "switch"
@@ -2211,7 +2221,8 @@ parameters:
         value:
           bit: 12
 
-      - name: Off Grid
+      - name: "External CT direction auto-detect"
+        description: "V120 reg 281 (was mislabeled Off Grid). Real forced off-grid is reg 416"
         platform: switch
         rule: 1
         range:
@@ -2489,3 +2500,55 @@ parameters:
             value: "Vacancy"
           - bit: 1
             value: "OCP"
+
+  - group: Advanced
+    update_interval: 60
+    items:
+      - name: "MPPT Multi-Point Scanning"
+        description: "V120 reg 28 bit 5"
+        platform: "switch"
+        rule: 1
+        registers: [0x001C]
+        value:
+          bit: 5
+        icon: "mdi:solar-panel"
+
+      - name: "Low Power Mode"
+        description: "V120 reg 28 bit 2 (low power mode when battery is low)"
+        platform: "switch"
+        rule: 1
+        registers: [0x001C]
+        value:
+          bit: 2
+        icon: "mdi:leaf"
+
+      - name: "Low Noise Mode"
+        description: "V120 reg 34"
+        platform: "switch"
+        rule: 1
+        range:
+          min: 0
+          max: 1
+        registers: [0x0022]
+        icon: "mdi:fan-minus"
+
+      - name: "Import power limiter"
+        description: "V120 reg 36"
+        platform: "number"
+        class: "power"
+        uom: "W"
+        rule: 1
+        registers: [0x0024]
+        configurable:
+          mode: box
+        range:
+          min: 0
+          max: 24000
+        icon: "mdi:transmission-tower-import"
+
+      - name: "Forced off-grid"
+        description: "V120 reg 416"
+        platform: "binary_sensor"
+        rule: 1
+        registers: [0x01A0]
+        icon: "mdi:transmission-tower-off"
