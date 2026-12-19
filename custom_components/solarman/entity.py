@@ -9,7 +9,7 @@ from homeassistant.core import callback
 from homeassistant.const import EntityCategory, STATE_UNKNOWN, CONF_FRIENDLY_NAME
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.helpers.typing import UNDEFINED, StateType, UndefinedType
+from homeassistant.helpers.typing import StateType
 
 from .const import *
 from .common import *
@@ -100,7 +100,7 @@ class SolarmanEntity(SolarmanCoordinatorEntity):
         self.registers = sensor.get("registers")
 
     def _friendly_name_internal(self) -> str | None:
-        name = self.name if self.name is not UNDEFINED else None
+        name = self.name if isinstance(self.name, str) else None
         if hasattr(self, "platform_data") and self.platform_data and (name_translation_key := self._name_translation_key) and (n := self.platform_data.platform_translations.get(name_translation_key)):
             name = self._substitute_name_placeholders(n)
         elif self._attr_friendly_name:
