@@ -5,7 +5,6 @@ from logging import getLogger
 from dataclasses import dataclass
 from propcache import cached_property
 from collections.abc import Awaitable, Callable
-from contextlib import suppress
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
@@ -82,14 +81,11 @@ class EndPointProvider:
 
     async def init(self):
         await self.discover()
-        if self.info is None and "modbus" not in self.transport:
-            with suppress(Exception):
-                await self.load()
         return self
 
     async def discover(self):
         try:
-            if "modbus" not in self.transport and self.ip.is_private and (d := await anext((v async for v in await discover(self.hass, str(self.ip)) if v["ip"] == str(self.ip)))):
+            if "modbus" not in self.transport and self.ip.is_private and (d := await anext((v async for v in await discover(self.hass, str(self.ip)) if v["ip"] == str(self.ip)), None)):
                 self.serial = d["serial"]
                 self.host = d["ip"]
                 self.mac = d["mac"]
@@ -106,6 +102,8 @@ class EndPointProvider:
                         }
                     )
                     await request(self.host, LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
+            elif "modbus" not in self.transport and self.ip.is_private and self.info is None and LOGGER_REGEX["setting_protocol"].search(info := await request(self.host, LOGGER_SET, timeout = LOGGER_PROBE_TIMEOUT)):
+                self.info = info
         except Exception as e:
             _LOGGER.debug(f"[{self.host}] Error", exc_info = True)
 
