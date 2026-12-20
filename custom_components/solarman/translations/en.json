@@ -9,7 +9,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_username": "Logger web interface username must not contain a colon"
     },
     "step": {
       "user": {
@@ -52,7 +53,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_username": "Logger web interface username must not contain a colon"
     },
     "step": {
       "init": {

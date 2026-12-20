@@ -9,7 +9,8 @@
       "cannot_connect": "连接失败",
       "invalid_host": "无效的主机名或 IP 地址",
       "timeout_connect": "连接超时",
-      "unknown": "未知错误"
+      "unknown": "未知错误",
+      "invalid_username": "Logger 网页界面用户名不能包含冒号"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "电池包数量",
               "battery_nominal_voltage": "锂离子电池标称电压",
               "battery_life_cycle_rating": "锂离子电池预期寿命循环次数",
-              "mb_slave_id": "Modbus 从站 ID（通常为 1）"
+              "mb_slave_id": "Modbus 从站 ID（通常为 1）",
+              "username": "Logger 网页界面用户名",
+              "password": "Logger 网页界面密码"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "连接失败",
       "invalid_host": "无效的主机名或 IP 地址",
       "timeout_connect": "连接超时",
-      "unknown": "未知错误"
+      "unknown": "未知错误",
+      "invalid_username": "Logger 网页界面用户名不能包含冒号"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "电池包数量",
               "battery_nominal_voltage": "锂离子电池标称电压",
               "battery_life_cycle_rating": "锂离子电池预期寿命循环次数",
-              "mb_slave_id": "Modbus 从站 ID（通常为 1）"
+              "mb_slave_id": "Modbus 从站 ID（通常为 1）",
+              "username": "Logger 网页界面用户名",
+              "password": "Logger 网页界面密码"
             }
           }
         }

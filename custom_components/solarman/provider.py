@@ -5,13 +5,14 @@ from logging import getLogger
 from dataclasses import dataclass
 from propcache import cached_property
 from collections.abc import Awaitable, Callable
-from aiohttp import BasicAuth
+from aiohttp import BasicAuth, ClientResponseError
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
 
 from .const import *
 from .common import *
+from .common import _request
 from .discovery import discover
 from .parser import ParameterParser
 
@@ -82,10 +83,15 @@ class EndPointProvider:
 
     @cached_property
     def auth(self):
-        return BasicAuth(self.username, self.password)
+        return BasicAuth(self.username, self.password, encoding = "utf-8")
 
     async def request(self, path: str, referer: str = "", data: FormData | dict = None):
-        return await request(self.host, self.auth, path, referer, data)
+        try:
+            return await _request(f"http://{self.host}/{path}", auth = self.auth, raise_for_status = True, headers = {"Referer": f"http://{self.host}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
+        except ClientResponseError as e:
+            if e.status == 401:
+                _LOGGER.warning(f"[{self.host}] Logger web interface rejected the configured username and password")
+            raise
 
     @cached_property
     def connection(self) -> tuple[str, int, str, int, int, int]:
@@ -125,6 +131,7 @@ class EndPointProvider:
         try:
             self.info = await self.request(LOGGER_SET)
         except Exception as e:
+            self.info = None
             _LOGGER.debug(f"[{self.host}] Error", exc_info = True)
 
 @dataclass

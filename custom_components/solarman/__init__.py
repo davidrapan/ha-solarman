@@ -10,6 +10,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers import config_validation, discovery_flow
+from homeassistant.helpers.redact import async_redact_data
 from homeassistant.helpers.entity_registry import RegistryEntry, async_get, async_migrate_entries
 from homeassistant.config_entries import ConfigEntry, SOURCE_INTEGRATION_DISCOVERY
 from homeassistant.core import HomeAssistant, callback, split_entity_id
@@ -49,7 +50,7 @@ async def async_setup(hass: HomeAssistant, _: ConfigType):
     return True
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
-    _LOGGER.debug(f"async_setup_entry({config_entry.as_dict()})")
+    _LOGGER.debug(f"async_setup_entry({async_redact_data(config_entry.as_dict(), TO_REDACT_CREDENTIALS)})")
 
     # Initiaize coordinator and fetch initial data
     #
@@ -84,7 +85,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coord
     _LOGGER.debug(f"async_setup_entry: config_entry.async_on_unload(config_entry.add_update_listener(reload))")
 
     async def reload(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
-        _LOGGER.debug(f"reload({config_entry.as_dict()})")
+        _LOGGER.debug(f"reload({async_redact_data(config_entry.as_dict(), TO_REDACT_CREDENTIALS)})")
         await hass.config_entries.async_reload(config_entry.entry_id)
 
     config_entry.async_on_unload(config_entry.add_update_listener(reload))
@@ -92,7 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coord
     return True
 
 async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
-    _LOGGER.debug(f"async_unload_entry({config_entry.as_dict()})")
+    _LOGGER.debug(f"async_unload_entry({async_redact_data(config_entry.as_dict(), TO_REDACT_CREDENTIALS)})")
 
     # Forward unload
     #
@@ -101,7 +102,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coor
     return await hass.config_entries.async_unload_platforms(config_entry, _PLATFORMS)
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
-    _LOGGER.debug(f"async_migrate_entry({config_entry.as_dict()})")
+    _LOGGER.debug(f"async_migrate_entry({async_redact_data(config_entry.as_dict(), TO_REDACT_CREDENTIALS)})")
     _LOGGER.info("Migrating configuration version %s.%s to %s.%s", config_entry.version, config_entry.minor_version, ConfigFlowHandler.VERSION, ConfigFlowHandler.MINOR_VERSION)
 
     if (new_data := {**config_entry.data}) is not None and (new_options := {**config_entry.options}) is not None:
@@ -122,6 +123,6 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coo
     return True
 
 async def async_remove_config_entry_device(_: HomeAssistant, config_entry: ConfigEntry[Coordinator], device_entry: DeviceEntry):
-    _LOGGER.debug(f"async_remove_config_entry_device({config_entry.as_dict()}, {device_entry})")
+    _LOGGER.debug(f"async_remove_config_entry_device({async_redact_data(config_entry.as_dict(), TO_REDACT_CREDENTIALS)}, {device_entry})")
 
     return not (config_entry.entry_id == device_entry.primary_config_entry or any(identifier for identifier in device_entry.identifiers if identifier[0] == DOMAIN and (identifier[1] == config_entry.entry_id or identifier[1] == config_entry.runtime_data.device.modbus.serial)))

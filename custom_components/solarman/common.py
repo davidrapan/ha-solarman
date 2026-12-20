@@ -10,7 +10,7 @@ import voluptuous as vol
 
 from pathlib import Path
 from functools import wraps
-from aiohttp import BasicAuth, FormData
+from aiohttp import FormData
 from logging import getLogger
 from typing import Any, Iterable
 from ipaddress import IPv4Address, AddressValueError
@@ -62,9 +62,6 @@ async def _request(url: str, **kwargs: Any):
                         raise ContentTypeError(r.request_info, r.history, status = r.status, message = "Attempt to decode unexpected mimetype", headers = r.headers)
     except ClientError as e:
         raise e
-
-async def request(domain: str, auth: BasicAuth, path: str, referer: str = "", data: FormData | dict = None):
-    return await _request(f"http://{domain}/{path}", auth = auth, headers = {"Referer": f"http://{domain}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
 
 async def async_execute(x):
     return await asyncio.get_running_loop().run_in_executor(None, x)

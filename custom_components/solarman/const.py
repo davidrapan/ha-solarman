@@ -37,6 +37,7 @@ CONF_USERNAME = "username"
 CONF_PASSWORD = "password"
 
 OLD_ = { "name": "name", "serial": "inverter_serial", "sn": "serial", "sn": "sn", CONF_HOST: "inverter_host", CONF_PORT: "inverter_port" }
+TO_REDACT_CREDENTIALS = {CONF_USERNAME, CONF_PASSWORD}
 
 LOGGER_SET = "hide_set_edit.html"
 LOGGER_CMD = "do_cmd.html"

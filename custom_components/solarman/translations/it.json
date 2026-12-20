@@ -9,7 +9,8 @@
       "cannot_connect": "Impossibile connettersi",
       "invalid_host": "Nome o Indirizzo IP forniti non sono validi",
       "timeout_connect": "Timeout durante la creazione della connessione",
-      "unknown": "Errore"
+      "unknown": "Errore",
+      "invalid_username": "Il nome utente dell'interfaccia web del logger non può contenere due punti"
     },
     "step": {
       "user": {
@@ -37,7 +38,9 @@
               "pack": "Numero di pacchi batteria",
               "battery_nominal_voltage": "Voltaggio nominale della batteria agli ioni di litio",
               "battery_life_cycle_rating": "Ciclo di vita previsto della batteria agli ioni di litio",
-              "mb_slave_id": "Slave ID di Modbus (solitamente 1)"
+              "mb_slave_id": "Slave ID di Modbus (solitamente 1)",
+              "username": "Nome utente dell'interfaccia web del logger",
+              "password": "Password dell'interfaccia web del logger"
             }
           }
         }
@@ -49,7 +52,8 @@
       "cannot_connect": "Impossibile connettersi",
       "invalid_host": "Nome o Indirizzo IP forniti non sono validi",
       "timeout_connect": "Timeout durante la creazione della connessione",
-      "unknown": "Errore"
+      "unknown": "Errore",
+      "invalid_username": "Il nome utente dell'interfaccia web del logger non può contenere due punti"
     },
     "step": {
       "init": {
@@ -75,7 +79,9 @@
               "pack": "Numero di pacchi batteria",
               "battery_nominal_voltage": "Voltaggio nominale della batteria agli ioni di litio",
               "battery_life_cycle_rating": "Ciclo di vita previsto della batteria agli ioni di litio",
-              "mb_slave_id": "Slave ID di Modbus (solitamente 1)"
+              "mb_slave_id": "Slave ID di Modbus (solitamente 1)",
+              "username": "Nome utente dell'interfaccia web del logger",
+              "password": "Password dell'interfaccia web del logger"
             }
           }
         }

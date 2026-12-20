@@ -9,7 +9,8 @@
       "cannot_connect": "Ühenduse loomine ebaõnnestus",
       "invalid_host": "Vigane hostinimi või IP-aadress",
       "timeout_connect": "Ühendus aegus",
-      "unknown": "Ootamatu viga"
+      "unknown": "Ootamatu viga",
+      "invalid_username": "Loggeri veebiliidese kasutajanimi ei tohi sisaldada koolonit"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Akkupakkide arv",
               "battery_nominal_voltage": "Liitiumioonaku nimipinge",
               "battery_life_cycle_rating": "Liitiumioonaku eeldatav eluaja tsüklide arv",
-              "mb_slave_id": "Modbus Slave ID (tavaliselt 1)"
+              "mb_slave_id": "Modbus Slave ID (tavaliselt 1)",
+              "username": "Loggeri veebiliidese kasutajanimi",
+              "password": "Loggeri veebiliidese parool"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "Ühenduse loomine ebaõnnestus",
       "invalid_host": "Vigane hostinimi või IP-aadress",
       "timeout_connect": "Ühendus aegus",
-      "unknown": "Ootamatu viga"
+      "unknown": "Ootamatu viga",
+      "invalid_username": "Loggeri veebiliidese kasutajanimi ei tohi sisaldada koolonit"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Akkupakkide arv",
               "battery_nominal_voltage": "Liitiumioonaku nimipinge",
               "battery_life_cycle_rating": "Liitiumioonaku eeldatav eluaja tsüklide arv",
-              "mb_slave_id": "Modbus Slave ID (tavaliselt 1)"
+              "mb_slave_id": "Modbus Slave ID (tavaliselt 1)",
+              "username": "Loggeri veebiliidese kasutajanimi",
+              "password": "Loggeri veebiliidese parool"
             }
           }
         }

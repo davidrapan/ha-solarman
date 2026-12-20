@@ -9,7 +9,8 @@
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_host": "Ungültiger Hostname oder ungültige IP-Adresse",
       "timeout_connect": "Zeitüberschreitung beim Verbindungsaufbau",
-      "unknown": "Unerwarteter Fehler"
+      "unknown": "Unerwarteter Fehler",
+      "invalid_username": "Der Benutzername der Logger-Weboberfläche darf keinen Doppelpunkt enthalten"
     },
     "step": {
       "user": {
@@ -51,7 +52,8 @@
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_host": "Ungültiger Hostname oder ungültige IP-Adresse",
       "timeout_connect": "Zeitüberschreitung beim Verbindungsaufbau",
-      "unknown": "Unerwarteter Fehler"
+      "unknown": "Unerwarteter Fehler",
+      "invalid_username": "Der Benutzername der Logger-Weboberfläche darf keinen Doppelpunkt enthalten"
     },
     "step": {
       "init": {

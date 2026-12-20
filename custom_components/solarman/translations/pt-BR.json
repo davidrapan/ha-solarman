@@ -9,7 +9,8 @@
       "cannot_connect": "Falhou ao conectar",
       "invalid_host": "Nome de host ou endereço IP inválido",
       "timeout_connect": "Tempo limite para estabelecer conexão",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "invalid_username": "O nome de usuário da interface web do logger não pode conter dois-pontos"
     },
     "step": {
       "user": {
@@ -37,7 +38,9 @@
               "pack": "Número de baterias",
               "battery_nominal_voltage": "Tensão nominal da bateria de íons de lítio",
               "battery_life_cycle_rating": "Classificação do ciclo de vida esperado da bateria de íons de lítio",
-              "mb_slave_id": "Modbus Slave ID (geralmente 1)"
+              "mb_slave_id": "Modbus Slave ID (geralmente 1)",
+              "username": "Nome de usuário da interface web do logger",
+              "password": "Senha da interface web do logger"
             }
           }
         }
@@ -49,7 +52,8 @@
       "cannot_connect": "Falhou ao conectar",
       "invalid_host": "Nome de host ou endereço IP inválido",
       "timeout_connect": "Tempo limite para estabelecer conexão",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "invalid_username": "O nome de usuário da interface web do logger não pode conter dois-pontos"
     },
     "step": {
       "init": {
@@ -75,7 +79,9 @@
               "pack": "Número de baterias",
               "battery_nominal_voltage": "Tensão nominal da bateria de íons de lítio",
               "battery_life_cycle_rating": "Classificação do ciclo de vida esperado da bateria de íons de lítio",
-              "mb_slave_id": "Modbus Slave ID (geralmente 1)"
+              "mb_slave_id": "Modbus Slave ID (geralmente 1)",
+              "username": "Nome de usuário da interface web do logger",
+              "password": "Senha da interface web do logger"
             }
           }
         }

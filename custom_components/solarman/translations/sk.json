@@ -9,7 +9,8 @@
       "cannot_connect": "Nepodarilo sa pripojiť",
       "invalid_host": "Neplatný názov hostiteľa alebo IP adresa",
       "timeout_connect": "Vypršal časový limit na nadviazanie spojenia",
-      "unknown": "Neočakávaná chyba"
+      "unknown": "Neočakávaná chyba",
+      "invalid_username": "Používateľské meno webového rozhrania loggera nesmie obsahovať dvojbodku"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Počet batériových súprav",
               "battery_nominal_voltage": "Menovité napätie lítium-iónovej batérie",
               "battery_life_cycle_rating": "Predpokladaná životnosť lítium-iónovej batérie v cykloch",
-              "mb_slave_id": "ID podriadeného zariadenia Modbus (zvyčajne 1)"
+              "mb_slave_id": "ID podriadeného zariadenia Modbus (zvyčajne 1)",
+              "username": "Používateľské meno webového rozhrania loggera",
+              "password": "Heslo webového rozhrania loggera"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "Nepodarilo sa pripojiť",
       "invalid_host": "Neplatný názov hostiteľa alebo IP adresa",
       "timeout_connect": "Vypršal časový limit na nadviazanie spojenia",
-      "unknown": "Neočakávaná chyba"
+      "unknown": "Neočakávaná chyba",
+      "invalid_username": "Používateľské meno webového rozhrania loggera nesmie obsahovať dvojbodku"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Počet batériových súprav",
               "battery_nominal_voltage": "Menovité napätie lítium-iónovej batérie",
               "battery_life_cycle_rating": "Predpokladaná životnosť lítium-iónovej batérie v cykloch",
-              "mb_slave_id": "ID podriadeného zariadenia Modbus (zvyčajne 1)"
+              "mb_slave_id": "ID podriadeného zariadenia Modbus (zvyčajne 1)",
+              "username": "Používateľské meno webového rozhrania loggera",
+              "password": "Heslo webového rozhrania loggera"
             }
           }
         }
