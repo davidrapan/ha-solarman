@@ -5,6 +5,7 @@ from logging import getLogger
 from dataclasses import dataclass
 from propcache import cached_property
 from collections.abc import Awaitable, Callable
+from contextlib import suppress
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
@@ -81,6 +82,9 @@ class EndPointProvider:
 
     async def init(self):
         await self.discover()
+        if self.info is None and "modbus" not in self.transport:
+            with suppress(Exception):
+                await self.load()
         return self
 
     async def discover(self):
