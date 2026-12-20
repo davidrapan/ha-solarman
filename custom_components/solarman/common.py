@@ -10,7 +10,7 @@ import voluptuous as vol
 
 from pathlib import Path
 from functools import wraps
-from aiohttp import FormData
+from aiohttp import BasicAuth, FormData
 from logging import getLogger
 from typing import Any, Iterable
 from ipaddress import IPv4Address, AddressValueError
@@ -63,8 +63,8 @@ async def _request(url: str, **kwargs: Any):
     except ClientError as e:
         raise e
 
-async def request(domain: str, path: str, referer: str = "", data: FormData | dict = None):
-    return await _request(f"http://{domain}/{path}", auth = LOGGER_AUTH, headers = {"Referer": f"http://{domain}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
+async def request(domain: str, auth: BasicAuth, path: str, referer: str = "", data: FormData | dict = None):
+    return await _request(f"http://{domain}/{path}", auth = auth, headers = {"Referer": f"http://{domain}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
 
 async def async_execute(x):
     return await asyncio.get_running_loop().run_in_executor(None, x)

@@ -37,7 +37,9 @@
               "pack": "Anzahl Akkupacks",
               "battery_nominal_voltage": "Nennspannung des Lithium-Ionen-Akkus",
               "battery_life_cycle_rating": "Erwartete Lebensdauer der Lithium-Ionen-Batterie",
-              "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)"
+              "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)",
+              "username": "Benutzername der Logger-Weboberfläche",
+              "password": "Passwort der Logger-Weboberfläche"
             }
           }
         }
@@ -75,7 +77,9 @@
               "pack": "Anzahl Akkupacks",
               "battery_nominal_voltage": "Nennspannung des Lithium-Ionen-Akkus",
               "battery_life_cycle_rating": "Erwartete Lebensdauer der Lithium-Ionen-Batterie",
-              "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)"
+              "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)",
+              "username": "Benutzername der Logger-Weboberfläche",
+              "password": "Passwort der Logger-Weboberfläche"
             }
           }
         }

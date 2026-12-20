@@ -1,6 +1,6 @@
 from re import compile
 from datetime import timedelta
-from aiohttp import BasicAuth, FormData
+from aiohttp import FormData
 
 DOMAIN = "solarman"
 
@@ -33,10 +33,11 @@ CONF_PACK = "pack"
 CONF_BATTERY_NOMINAL_VOLTAGE = "battery_nominal_voltage"
 CONF_BATTERY_LIFE_CYCLE_RATING = "battery_life_cycle_rating"
 CONF_MB_SLAVE_ID = "mb_slave_id"
+CONF_USERNAME = "username"
+CONF_PASSWORD = "password"
 
 OLD_ = { "name": "name", "serial": "inverter_serial", "sn": "serial", "sn": "sn", CONF_HOST: "inverter_host", CONF_PORT: "inverter_port" }
 
-LOGGER_AUTH = BasicAuth("admin", "admin")
 LOGGER_SET = "hide_set_edit.html"
 LOGGER_CMD = "do_cmd.html"
 LOGGER_SUCCESS = "success.html"
@@ -58,6 +59,8 @@ DEFAULT_ = {
     CONF_PORT: 8899,
     CONF_TRANSPORT: "tcp",
     CONF_MB_SLAVE_ID: 1,
+    CONF_USERNAME: "admin",
+    CONF_PASSWORD: "admin",
     CONF_LOOKUP_FILE: "Auto",
     CONF_MOD: 0,
     CONF_MPPT: 4,

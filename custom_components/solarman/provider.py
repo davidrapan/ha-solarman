@@ -5,6 +5,7 @@ from logging import getLogger
 from dataclasses import dataclass
 from propcache import cached_property
 from collections.abc import Awaitable, Callable
+from aiohttp import BasicAuth
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
@@ -54,6 +55,14 @@ class ConfigurationProvider:
         return self._additional_options.get(CONF_MB_SLAVE_ID, DEFAULT_[CONF_MB_SLAVE_ID])
 
     @cached_property
+    def username(self) -> str:
+        return self._additional_options.get(CONF_USERNAME, DEFAULT_[CONF_USERNAME])
+
+    @cached_property
+    def password(self) -> str:
+        return self._additional_options.get(CONF_PASSWORD, DEFAULT_[CONF_PASSWORD])
+
+    @cached_property
     def directory(self):
         return self.hass.config.path(LOOKUP_DIRECTORY_PATH)
 
@@ -70,6 +79,13 @@ class EndPointProvider:
     @cached_property
     def host(self):
         return self.config.host
+
+    @cached_property
+    def auth(self):
+        return BasicAuth(self.username, self.password)
+
+    async def request(self, path: str, referer: str = "", data: FormData | dict = None):
+        return await request(self.host, self.auth, path, referer, data)
 
     @cached_property
     def connection(self) -> tuple[str, int, str, int, int, int]:
@@ -89,9 +105,9 @@ class EndPointProvider:
                 self.serial = d["serial"]
                 self.host = d["ip"]
                 self.mac = d["mac"]
-                self.info = await request(self.host, LOGGER_SET)
+                self.info = await self.request(LOGGER_SET)
                 if next(iter(LOGGER_REGEX["setting_protocol"].finditer(self.info))).group(1) != "TCP" if "tcp" in self.transport else "UDP" or next(iter(LOGGER_REGEX["setting_cs"].finditer(self.info))).group(1) != "SERVER" if "tcp" in self.transport else "" or next(iter(LOGGER_REGEX["setting_port"].finditer(self.info))).group(1) != self.port or next(iter(LOGGER_REGEX["setting_ip"].finditer(self.info))).group(1) != IP_ANY or next(iter(LOGGER_REGEX["setting_timeout"].finditer(self.info))).group(1) != "300":
-                    await request(self.host, LOGGER_CMD, LOGGER_SET,
+                    await self.request(LOGGER_CMD, LOGGER_SET,
                         {
                             "net_setting_pro": "TCP" if "tcp" in self.transport else "UDP",
                             "net_setting_cs": "SERVER" if "tcp" in self.transport else "",
@@ -101,13 +117,13 @@ class EndPointProvider:
                             "net_setting_to": "300"
                         }
                     )
-                    await request(self.host, LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
+                    await self.request(LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
         except Exception as e:
             _LOGGER.debug(f"[{self.host}] Error", exc_info = True)
 
     async def load(self):
         try:
-            self.info = await request(self.host, LOGGER_SET)
+            self.info = await self.request(LOGGER_SET)
         except Exception as e:
             _LOGGER.debug(f"[{self.host}] Error", exc_info = True)
 
