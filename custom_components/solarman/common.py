@@ -17,6 +17,7 @@ from ipaddress import IPv4Address, AddressValueError
 from aiohttp import ClientSession, ClientError, ContentTypeError
 
 from homeassistant.util import slugify as _slugify
+from homeassistant.helpers.redact import async_redact_data
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 
 from .const import *
@@ -48,7 +49,7 @@ def throttle(delay: float = 1):
         return wrapper
     return decorator
 
-async def _request(url: str, **kwargs: Any):
+async def http_request(url: str, **kwargs: Any):
     try:
         async with ClientSession(trust_env = kwargs.get("trust_env", False)) as s:
             method = s.post if kwargs.get("data") or kwargs.get("json") else s.get
@@ -62,6 +63,9 @@ async def _request(url: str, **kwargs: Any):
                         raise ContentTypeError(r.request_info, r.history, status = r.status, message = "Attempt to decode unexpected mimetype", headers = r.headers)
     except ClientError as e:
         raise e
+
+def redact_credentials(data):
+    return async_redact_data(data, TO_REDACT_CREDENTIALS)
 
 async def async_execute(x):
     return await asyncio.get_running_loop().run_in_executor(None, x)

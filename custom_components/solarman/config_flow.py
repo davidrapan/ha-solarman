@@ -12,7 +12,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section, AbortFlow
 from homeassistant.config_entries import DEFAULT_DISCOVERY_UNIQUE_ID, ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers import config_validation as cv, device_registry as dr
-from homeassistant.helpers.redact import async_redact_data
 from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, TextSelector, TextSelectorConfig, TextSelectorType
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.typing import DiscoveryInfoType
@@ -54,7 +53,7 @@ async def data_schema(hass: HomeAssistant, data_schema: dict[str, Any]) -> vol.S
     return vol.Schema(data_schema)
 
 def validate_connection(user_input: dict[str, Any]) -> dict[str, Any]:
-    _LOGGER.debug(f"validate_connection: {async_redact_data(user_input, TO_REDACT_CREDENTIALS)}")
+    _LOGGER.debug(f"validate_connection: {redact_credentials(user_input)}")
     if ":" in user_input.get(CONF_ADDITIONAL_OPTIONS, {}).get(CONF_USERNAME, ""):
         return {"base": "invalid_username"}
     error = "unknown"
@@ -70,9 +69,9 @@ def validate_connection(user_input: dict[str, Any]) -> dict[str, Any]:
     except Exception as e:
         _LOGGER.exception(f"validate_connection: {strepr(e)}")
     else:
-        _LOGGER.debug(f"validate_connection: validation passed: {async_redact_data(user_input, TO_REDACT_CREDENTIALS)}")
+        _LOGGER.debug(f"validate_connection: validation passed: {redact_credentials(user_input)}")
         return None
-    _LOGGER.debug(f"validate_connection: validation failed: {async_redact_data(user_input, TO_REDACT_CREDENTIALS)}")
+    _LOGGER.debug(f"validate_connection: validation failed: {redact_credentials(user_input)}")
     return {"base": error}
 
 def remove_defaults(user_input: dict[str, Any]):
@@ -120,7 +119,7 @@ class ConfigFlowHandler(ConfigFlow, domain = DOMAIN):
         return await self._handle_discovery(**asdict(discovery_info), mac = discovery_info.macaddress)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        _LOGGER.debug(f"ConfigFlowHandler.async_step_user: {async_redact_data(user_input, TO_REDACT_CREDENTIALS)}")
+        _LOGGER.debug(f"ConfigFlowHandler.async_step_user: {redact_credentials(user_input)}")
         if user_input is None or not user_input.get(CONF_NAME):
             name = None if not user_input else user_input.get("hostname")
             for i in range(0, 1000):
@@ -159,7 +158,7 @@ class OptionsFlowHandler(OptionsFlow):
         self.entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        _LOGGER.debug(f"OptionsFlowHandler.async_step_init: user_input: {async_redact_data(user_input, TO_REDACT_CREDENTIALS)}, current: {async_redact_data(self.entry.options, TO_REDACT_CREDENTIALS)}")
+        _LOGGER.debug(f"OptionsFlowHandler.async_step_init: user_input: {redact_credentials(user_input)}, current: {redact_credentials(self.entry.options)}")
         if user_input is None:
             return self.async_show_form(step_id = "init", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CONFIGURATION_SCHEMA), self.entry.options))
         if errors := validate_connection(user_input):

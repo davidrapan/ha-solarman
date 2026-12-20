@@ -12,7 +12,6 @@ from homeassistant.config_entries import ConfigEntry
 
 from .const import *
 from .common import *
-from .common import _request
 from .discovery import discover
 from .parser import ParameterParser
 
@@ -73,6 +72,7 @@ class EndPointProvider:
     mac = ""
     serial = 0
     info: str = None
+    credentials_rejected: bool = False
 
     def __getattr__(self, attr: str) -> Any:
         return getattr(self.config, attr)
@@ -87,10 +87,15 @@ class EndPointProvider:
 
     async def request(self, path: str, referer: str = "", data: FormData | dict = None):
         try:
-            return await _request(f"http://{self.host}/{path}", auth = self.auth, raise_for_status = True, headers = {"Referer": f"http://{self.host}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
+            result = await http_request(f"http://{self.host}/{path}", auth = self.auth, raise_for_status = True, headers = {"Referer": f"http://{self.host}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
+            self.credentials_rejected = False
+            return result
         except ClientResponseError as e:
             if e.status == 401:
-                _LOGGER.warning(f"[{self.host}] Logger web interface rejected the configured username and password")
+                if not self.credentials_rejected:
+                    _LOGGER.warning(f"[{self.host}] Logger web interface rejected the configured username and password")
+                self.credentials_rejected = True
+                self.info = None
             raise
 
     @cached_property
@@ -133,6 +138,7 @@ class EndPointProvider:
         except Exception as e:
             self.info = None
             _LOGGER.debug(f"[{self.host}] Error", exc_info = True)
+            raise
 
 @dataclass
 class ProfileProvider:
