@@ -164,7 +164,6 @@ def build_configuration_url(host: str):
     return f"http://{host}/config_hide.html"
 
 def build_device_info(entry_id, serial, mac, host, info, name):
-    device_info = DeviceInfo()
     manufacturer = "Solarman"
     model = "Stick Logger"
 
@@ -177,15 +176,15 @@ def build_device_info(entry_id, serial, mac, host, info, name):
             manufacturer = dev_man[0].capitalize()
             model = dev_man[1].upper()
 
-    device_info["identifiers"] = ({(DOMAIN, entry_id)} if entry_id else set()) | ({(DOMAIN, serial)} if serial else set())
-    device_info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))} if mac else set()
-    device_info["configuration_url"] = build_configuration_url(host) if host else None
-    device_info["manufacturer"] = manufacturer
-    device_info["serial_number"] = serial
-    device_info["model"] = model
-    device_info["name"] = name
-
-    return device_info
+    return DeviceInfo(
+        identifiers = ({(DOMAIN, entry_id)} if entry_id else set()) | ({(DOMAIN, serial)} if serial else set()),
+        connections = {(CONNECTION_NETWORK_MAC, format_mac(mac))} if mac else set(),
+        configuration_url = build_configuration_url(host) if host else None,
+        manufacturer = manufacturer,
+        serial_number = serial,
+        model = model,
+        name = name
+    )
 
 def all_equals(values, value):
     return all(i == value for i in values)
