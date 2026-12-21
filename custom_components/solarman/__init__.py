@@ -51,7 +51,7 @@ async def async_setup(hass: HomeAssistant, _: ConfigType):
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
     _LOGGER.debug(f"async_setup_entry({config_entry.as_dict()})")
 
-    # Initiaize coordinator and fetch initial data
+    # Initialize coordinator and fetch initial data
     #
     _LOGGER.debug(f"async_setup_entry: Coordinator.init -> async_config_entry_first_refresh")
 
