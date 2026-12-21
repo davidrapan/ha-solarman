@@ -1,6 +1,6 @@
 from re import compile
 from datetime import timedelta
-from aiohttp import BasicAuth, FormData
+from aiohttp import BasicAuth, ClientTimeout, FormData
 
 DOMAIN = "solarman"
 
@@ -42,6 +42,7 @@ LOGGER_CMD = "do_cmd.html"
 LOGGER_SUCCESS = "success.html"
 LOGGER_RESTART = "restart.html"
 LOGGER_RESTART_DATA = FormData({"HF_PROCESS_CMD": "RESTART"})
+LOGGER_PROBE_TIMEOUT = ClientTimeout(total = 5)
 LOGGER_REGEX = {"setting_protocol": compile("var net_setting_pro.?=.?\"(.*)\";"), "setting_cs": compile("var net_setting_cs.?=.?\"(.*)\";"), "setting_port": compile("var net_setting_port.?=.?\"(.*)\";"), "setting_ip": compile("var net_setting_ip.?=.?\"(.*)\";"), "setting_timeout": compile("var net_setting_to.?=.?\"(.*)\";"), "mode": compile("var yz_tmode.?=.?\"(.*)\";"), "server": compile("var server_[a|b].?=.?\"(.*)\";"), "ap": compile("var apsta_mode.?=.?\"(.*)\";")}
 
 SUGGESTED_VALUE = "suggested_value"
