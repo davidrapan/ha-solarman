@@ -103,6 +103,46 @@ def group_when(iterable, predicate):
         i += 1
     yield iterable[x:size]
 
+def group_registers(registers, values, span, max_size):
+    """Group sorted registers into requests like group_when, but never cut between the registers of one value"""
+    size = len(registers)
+    position = {r: k for k, r in enumerate(registers)}
+
+    # inside[k] is true when a value has registers on both sides of the boundary between registers[k] and registers[k + 1]
+    marks = [0] * size
+    for value in values:
+        if (first := min(position[r] for r in value)) != (last := max(position[r] for r in value)):
+            marks[first] += 1
+            marks[last] -= 1
+    inside, count = [], 0
+    for k in range(size):
+        count += marks[k]
+        inside.append(count > 0)
+
+    groups, start, k = [], 0, 0
+    while k < size - 1:
+        a, b = registers[k], registers[k + 1]
+        cut = None
+        if a[0] != b[0]:
+            cut = k
+        elif b[1] - registers[start][1] >= max_size:
+            # Too large for one request: cut at the last boundary that doesn't split a value
+            if (cut := next((j for j in range(k, start - 1, -1) if not inside[j]), None)) is None:
+                cut = k
+                print(f"group_registers: a value spans more than {max_size} registers around {a[1]}..{b[1]} and is split")
+        elif span > -1 and b[1] - a[1] > span and not inside[k]:
+            cut = k
+        if cut is None:
+            k += 1
+            continue
+        groups.append(registers[start:cut + 1])
+        start = cut + 1
+        if cut == k:
+            k += 1
+    groups.append(registers[start:])
+
+    return groups
+
 if __name__ == '__main__':
 
     if len(sys.argv) < 2:
@@ -143,6 +183,7 @@ if __name__ == '__main__':
         _code = items_codes[0]
 
     registers = []
+    values = []
 
     for i in items:
         if "name" in i and "rule" in i and not "disabled" in i and i["rule"] > 0:
@@ -151,16 +192,18 @@ if __name__ == '__main__':
                     print(f"{i["name"]}: {i["registers"]}")
                     if "sensors" in i:
                         print(i["sensors"])
+                    code = get_code(i, "read")
                     for r in sorted(i["registers"]):
-                        if (register := (get_code(i, "read"), r)) and not register in registers:
+                        if (register := (code, r)) and not register in registers:
                             bisect.insort(registers, register)
+                    # Registers that make up one value (e.g. the low and high word of a 32-bit power) must be read in the same request,
+                    # otherwise the value is put together from two readings taken at different moments. An item with sensors is
+                    # made of several values, each with its own registers.
+                    for value in ([s.get("registers") or [] for s in i["sensors"]] if "sensors" in i else [i["registers"]]):
+                        if len(value) > 1:
+                            values.append([(code, r) for r in value])
 
-    l = (lambda x, y: y - x > span) if span > -1 else (lambda x, y: False)
-
-    _lambda = lambda x, y, z: l(x[1], y[1]) or y[1] - z[1] >= _max_size
-    _lambda_code_aware = lambda x, y, z: x[0] != y[0] or _lambda(x, y, z)
-
-    groups = group_when(registers, _lambda if _is_single_code or all_same([r[0] for r in registers]) else _lambda_code_aware)
+    groups = group_registers(registers, values, span, _max_size)
 
     msg = ''
 
