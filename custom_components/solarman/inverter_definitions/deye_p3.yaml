@@ -1419,7 +1419,7 @@ parameters:
         configurable:
           mode: box
         range:
-          min: 1000
+          min: 575
           max: 2900
 
       - name: "Grid frequency protection - high"
