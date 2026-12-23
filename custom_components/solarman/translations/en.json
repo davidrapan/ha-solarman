@@ -9,7 +9,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_username": "Logger web interface username must not contain a colon"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Number of Battery packs",
               "battery_nominal_voltage": "Lithium-ion battery nominal voltage",
               "battery_life_cycle_rating": "Lithium-ion battery expected life cycle rating",
-              "mb_slave_id": "Modbus Slave ID (usually 1)"
+              "mb_slave_id": "Modbus Slave ID (usually 1)",
+              "username": "Logger web interface username",
+              "password": "Logger web interface password"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_username": "Logger web interface username must not contain a colon"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Number of Battery packs",
               "battery_nominal_voltage": "Lithium-ion battery nominal voltage",
               "battery_life_cycle_rating": "Lithium-ion battery expected life cycle rating",
-              "mb_slave_id": "Modbus Slave ID (usually 1)"
+              "mb_slave_id": "Modbus Slave ID (usually 1)",
+              "username": "Logger web interface username",
+              "password": "Logger web interface password"
             }
           }
         }

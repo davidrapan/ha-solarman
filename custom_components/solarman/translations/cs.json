@@ -9,7 +9,8 @@
       "cannot_connect": "Nepodařilo se připojit",
       "invalid_host": "Neplatný název hostitele nebo IP adresa",
       "timeout_connect": "Vypršel časový limit navazování spojení",
-      "unknown": "Neočekávaná chyba"
+      "unknown": "Neočekávaná chyba",
+      "invalid_username": "Uživatelské jméno webového rozhraní loggeru nesmí obsahovat dvojtečku"
     },
     "step": {
       "user": {
@@ -37,7 +38,9 @@
               "pack": "Počet bateriových sad",
               "battery_nominal_voltage": "Jmenovité napětí lithium-iontové baterie",
               "battery_life_cycle_rating": "Předpokládaná životnost lithium-iontové baterie",
-              "mb_slave_id": "Modbus Slave ID (obvykle 1)"
+              "mb_slave_id": "Modbus Slave ID (obvykle 1)",
+              "username": "Uživatelské jméno webového rozhraní loggeru",
+              "password": "Heslo webového rozhraní loggeru"
             }
           }
         }
@@ -49,7 +52,8 @@
       "cannot_connect": "Nepodařilo se připojit",
       "invalid_host": "Neplatný název hostitele nebo IP adresa",
       "timeout_connect": "Vypršel časový limit navazování spojení",
-      "unknown": "Neočekávaná chyba"
+      "unknown": "Neočekávaná chyba",
+      "invalid_username": "Uživatelské jméno webového rozhraní loggeru nesmí obsahovat dvojtečku"
     },
     "step": {
       "init": {
@@ -75,7 +79,9 @@
               "pack": "Počet bateriových sad",
               "battery_nominal_voltage": "Jmenovité napětí lithium-iontové baterie",
               "battery_life_cycle_rating": "Předpokládaná životnost lithium-iontové baterie",
-              "mb_slave_id": "Modbus Slave ID (obvykle 1)"
+              "mb_slave_id": "Modbus Slave ID (obvykle 1)",
+              "username": "Uživatelské jméno webového rozhraní loggeru",
+              "password": "Heslo webového rozhraní loggeru"
             }
           }
         }

@@ -17,6 +17,7 @@ from ipaddress import IPv4Address, AddressValueError
 from aiohttp import ClientSession, ClientError, ContentTypeError
 
 from homeassistant.util import slugify as _slugify
+from homeassistant.helpers.redact import async_redact_data
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 
 from .const import *
@@ -48,7 +49,7 @@ def throttle(delay: float = 1):
         return wrapper
     return decorator
 
-async def _request(url: str, **kwargs: Any):
+async def http_request(url: str, **kwargs: Any):
     try:
         async with ClientSession(trust_env = kwargs.get("trust_env", False)) as s:
             method = s.post if kwargs.get("data") or kwargs.get("json") else s.get
@@ -63,8 +64,8 @@ async def _request(url: str, **kwargs: Any):
     except ClientError as e:
         raise e
 
-async def request(domain: str, path: str, referer: str = "", data: FormData | dict = None):
-    return await _request(f"http://{domain}/{path}", auth = LOGGER_AUTH, headers = {"Referer": f"http://{domain}/{referer}"}, data = (data if isinstance(data, FormData) else FormData(data)) if data else None)
+def redact_credentials(data):
+    return async_redact_data(data, TO_REDACT_CREDENTIALS)
 
 async def async_execute(x):
     return await asyncio.get_running_loop().run_in_executor(None, x)

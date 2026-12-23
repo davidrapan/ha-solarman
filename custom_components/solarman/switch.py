@@ -19,14 +19,14 @@ _LOGGER = getLogger(__name__)
 _PLATFORM = get_current_file_name(__name__)
 
 async def async_setup_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator], async_add_entities: AddEntitiesCallback) -> bool:
-    _LOGGER.debug(f"async_setup_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_setup_entry: {redact_credentials(config_entry.options)}")
 
     async_add_entities([SolarmanAccessPoint(config_entry.runtime_data)] + [SolarmanSwitchEntity(config_entry.runtime_data, d).init() for d in config_entry.runtime_data.device.profile.parser.get_entity_descriptions(_PLATFORM)])
 
     return True
 
 async def async_unload_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator]) -> bool:
-    _LOGGER.debug(f"async_unload_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_unload_entry: {redact_credentials(config_entry.options)}")
 
     return True
 
@@ -54,9 +54,9 @@ class SolarmanAccessPoint(SolarmanEntity, SwitchEntity):
     async def async_turn_(self, mode: int):
         await self.coordinator.device.endpoint.load()
         if (is_on := self.is_on) is not None and is_on != (mode == 0):
-            await request(self.coordinator.device.config.host, LOGGER_CMD, LOGGER_SET, {"apsta_mode": mode, "mode_sel": mode})
+            await self.coordinator.device.endpoint.request(LOGGER_CMD, LOGGER_SET, {"apsta_mode": mode, "mode_sel": mode})
             await self.coordinator.device.endpoint.load()
-            await request(self.coordinator.device.config.host, LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
+            await self.coordinator.device.endpoint.request(LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
         self.async_write_ha_state()
 
     async def async_turn_on(self, **kwargs: Any):

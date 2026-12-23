@@ -9,7 +9,8 @@
       "cannot_connect": "Yhdistäminen epäonnistui",
       "invalid_host": "Virheellinen isäntänimi tai IP-osoite",
       "timeout_connect": "Yhteyden aikakatkaisu",
-      "unknown": "Odottamaton virhe"
+      "unknown": "Odottamaton virhe",
+      "invalid_username": "Loggerin verkkokäyttöliittymän käyttäjätunnus ei saa sisältää kaksoispistettä"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Akkupakettien määrä",
               "battery_nominal_voltage": "Akuston nimellisjännite",
               "battery_life_cycle_rating": "Akuston arvioitu elinkaari lataus-/purkaussykleinä",
-              "mb_slave_id": "Modbus Slave ID (yleensä 1)"
+              "mb_slave_id": "Modbus Slave ID (yleensä 1)",
+              "username": "Loggerin verkkokäyttöliittymän käyttäjätunnus",
+              "password": "Loggerin verkkokäyttöliittymän salasana"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "Yhdistäminen epäonnistui",
       "invalid_host": "Virheellinen isäntänimi tai IP-osoite",
       "timeout_connect": "Yhteyden aikakatkaisu",
-      "unknown": "Odottamaton virhe"
+      "unknown": "Odottamaton virhe",
+      "invalid_username": "Loggerin verkkokäyttöliittymän käyttäjätunnus ei saa sisältää kaksoispistettä"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Akkupakettien määrä",
               "battery_nominal_voltage": "Akuston nimellisjännite",
               "battery_life_cycle_rating": "Akuston arvioitu elinkaari lataus-/purkaussykleinä",
-              "mb_slave_id": "Modbus Slave ID (yleensä 1)"
+              "mb_slave_id": "Modbus Slave ID (yleensä 1)",
+              "username": "Loggerin verkkokäyttöliittymän käyttäjätunnus",
+              "password": "Loggerin verkkokäyttöliittymän salasana"
             }
           }
         }

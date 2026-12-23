@@ -9,7 +9,8 @@
       "cannot_connect": "No se ha podido conectar",
       "invalid_host": "Nombre de host o dirección IP no válidos",
       "timeout_connect": "Se ha agotado el tiempo de espera al establecer la conexión",
-      "unknown": "Error inesperado"
+      "unknown": "Error inesperado",
+      "invalid_username": "El nombre de usuario de la interfaz web del logger no puede contener dos puntos"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Número de módulos de batería",
               "battery_nominal_voltage": "Tensión nominal de la batería de iones de litio",
               "battery_life_cycle_rating": "Vida útil prevista de la batería de iones de litio (ciclos)",
-              "mb_slave_id": "ID del dispositivo esclavo Modbus (normalmente 1)"
+              "mb_slave_id": "ID del dispositivo esclavo Modbus (normalmente 1)",
+              "username": "Nombre de usuario de la interfaz web del logger",
+              "password": "Contraseña de la interfaz web del logger"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "No se ha podido conectar",
       "invalid_host": "Nombre de host o dirección IP no válidos",
       "timeout_connect": "Se ha agotado el tiempo de espera al establecer la conexión",
-      "unknown": "Error inesperado"
+      "unknown": "Error inesperado",
+      "invalid_username": "El nombre de usuario de la interfaz web del logger no puede contener dos puntos"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Número de módulos de batería",
               "battery_nominal_voltage": "Tensión nominal de la batería de iones de litio",
               "battery_life_cycle_rating": "Vida útil prevista de la batería de iones de litio (ciclos)",
-              "mb_slave_id": "ID del dispositivo esclavo Modbus (normalmente 1)"
+              "mb_slave_id": "ID del dispositivo esclavo Modbus (normalmente 1)",
+              "username": "Nombre de usuario de la interfaz web del logger",
+              "password": "Contraseña de la interfaz web del logger"
             }
           }
         }

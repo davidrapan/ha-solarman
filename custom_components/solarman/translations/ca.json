@@ -9,7 +9,8 @@
       "cannot_connect": "No s'ha pogut connectar",
       "invalid_host": "El nom de l'amfitrió o l'adreça IP és invàlida",
       "timeout_connect": "Temps d'espera per establir la connexió",
-      "unknown": "Error inesperat"
+      "unknown": "Error inesperat",
+      "invalid_username": "El nom d'usuari de la interfície web del logger no pot contenir dos punts"
     },
     "step": {
       "user": {
@@ -37,7 +38,9 @@
               "pack": "Nombre de paquets de bateries",
               "battery_nominal_voltage": "Voltatge nominal de la bateria de ió-liti",
               "battery_life_cycle_rating": "Estimació del cicle de vida esperat de la bateria d'ió-liti",
-              "mb_slave_id": "ID de l'esclau Modbus (normalment 1)"
+              "mb_slave_id": "ID de l'esclau Modbus (normalment 1)",
+              "username": "Nom d'usuari de la interfície web del logger",
+              "password": "Contrasenya de la interfície web del logger"
             }
           }
         }
@@ -49,7 +52,8 @@
       "cannot_connect": "No s'ha pogut connectar",
       "invalid_host": "El nom de l'amfitrió o l'adreça IP és invàlida",
       "timeout_connect": "Temps d'espera per establir la connexió",
-      "unknown": "Error inesperat"
+      "unknown": "Error inesperat",
+      "invalid_username": "El nom d'usuari de la interfície web del logger no pot contenir dos punts"
     },
     "step": {
       "init": {
@@ -75,7 +79,9 @@
               "pack": "Nombre de paquets de bateries",
               "battery_nominal_voltage": "Voltatge nominal de la bateria de ió-liti",
               "battery_life_cycle_rating": "Estimació del cicle de vida esperat de la bateria d'ió-liti",
-              "mb_slave_id": "ID de l'esclau Modbus (normalment 1)"
+              "mb_slave_id": "ID de l'esclau Modbus (normalment 1)",
+              "username": "Nom d'usuari de la interfície web del logger",
+              "password": "Contrasenya de la interfície web del logger"
             }
           }
         }

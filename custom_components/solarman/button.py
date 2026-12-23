@@ -18,14 +18,14 @@ _LOGGER = getLogger(__name__)
 _PLATFORM = get_current_file_name(__name__)
 
 async def async_setup_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator], async_add_entities: AddEntitiesCallback) -> bool:
-    _LOGGER.debug(f"async_setup_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_setup_entry: {redact_credentials(config_entry.options)}")
 
     async_add_entities([SolarmanRestart(config_entry.runtime_data)] + [SolarmanButtonEntity(config_entry.runtime_data, d).init() for d in config_entry.runtime_data.device.profile.parser.get_entity_descriptions(_PLATFORM)])
 
     return True
 
 async def async_unload_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator]) -> bool:
-    _LOGGER.debug(f"async_unload_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_unload_entry: {redact_credentials(config_entry.options)}")
 
     return True
 
@@ -40,8 +40,8 @@ class SolarmanRestart(SolarmanEntity, ButtonEntity):
         return self.coordinator.device.endpoint.info is not None
 
     async def async_press(self):
-        await request(self.coordinator.device.config.host, LOGGER_RESTART)
-        await request(self.coordinator.device.config.host, LOGGER_SUCCESS, LOGGER_RESTART, LOGGER_RESTART_DATA)
+        await self.coordinator.device.endpoint.request(LOGGER_RESTART)
+        await self.coordinator.device.endpoint.request(LOGGER_SUCCESS, LOGGER_RESTART, LOGGER_RESTART_DATA)
 
 class SolarmanButtonEntity(SolarmanWritableEntity, ButtonEntity):
     def __init__(self, coordinator, sensor):

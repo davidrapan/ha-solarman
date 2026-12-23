@@ -9,7 +9,8 @@
       "cannot_connect": "Nie uda\u0142o si\u0119 po\u0142\u0105czy\u0107",
       "invalid_host": "Nieprawid\u0142owa nazwa hosta lub adres IP",
       "timeout_connect": "Przekroczono limit czasu nawiązywania połączenia",
-      "unknown": "Nieznany b\u0142\u0105d"
+      "unknown": "Nieznany b\u0142\u0105d",
+      "invalid_username": "Nazwa u\u017cytkownika interfejsu sieciowego loggera nie mo\u017ce zawiera\u0107 dwukropka"
     },
     "step": {
       "user": {
@@ -37,7 +38,9 @@
               "pack": "Liczba pakietów baterii",
               "battery_nominal_voltage": "Napi\u0119cie znamionowe akumulatora litowo-jonowego",
               "battery_life_cycle_rating": "Oczekiwany wska\u017anik cyklu \u017cycia akumulatora litowo-jonowego",
-              "mb_slave_id": "Modbus Slave ID (zwykle 1)"
+              "mb_slave_id": "Modbus Slave ID (zwykle 1)",
+              "username": "Nazwa u\u017cytkownika interfejsu sieciowego loggera",
+              "password": "Has\u0142o interfejsu sieciowego loggera"
             }
           }
         }
@@ -49,7 +52,8 @@
       "cannot_connect": "Nie uda\u0142o si\u0119 po\u0142\u0105czy\u0107",
       "invalid_host": "Nieprawid\u0142owa nazwa hosta lub adres IP",
       "timeout_connect": "Przekroczono limit czasu nawiązywania połączenia",
-      "unknown": "Nieznany b\u0142\u0105d"
+      "unknown": "Nieznany b\u0142\u0105d",
+      "invalid_username": "Nazwa u\u017cytkownika interfejsu sieciowego loggera nie mo\u017ce zawiera\u0107 dwukropka"
     },
     "step": {
       "init": {
@@ -75,7 +79,9 @@
               "pack": "Liczba pakietów baterii",
               "battery_nominal_voltage": "Napi\u0119cie znamionowe akumulatora litowo-jonowego",
               "battery_life_cycle_rating": "Oczekiwany wska\u017anik cyklu \u017cycia akumulatora litowo-jonowego",
-              "mb_slave_id": "Modbus Slave ID (zwykle 1)"
+              "mb_slave_id": "Modbus Slave ID (zwykle 1)",
+              "username": "Nazwa u\u017cytkownika interfejsu sieciowego loggera",
+              "password": "Has\u0142o interfejsu sieciowego loggera"
             }
           }
         }

@@ -19,14 +19,14 @@ _LOGGER = getLogger(__name__)
 _PLATFORM = get_current_file_name(__name__)
 
 async def async_setup_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator], async_add_entities: AddEntitiesCallback) -> bool:
-    _LOGGER.debug(f"async_setup_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_setup_entry: {redact_credentials(config_entry.options)}")
 
     async_add_entities([SolarmanMode(config_entry.runtime_data), SolarmanCloud(config_entry.runtime_data)] + [SolarmanSelectEntity(config_entry.runtime_data, d).init() for d in config_entry.runtime_data.device.profile.parser.get_entity_descriptions(_PLATFORM)])
 
     return True
 
 async def async_unload_entry(_: HomeAssistant, config_entry: ConfigEntry[Coordinator]) -> bool:
-    _LOGGER.debug(f"async_unload_entry: {config_entry.options}")
+    _LOGGER.debug(f"async_unload_entry: {redact_credentials(config_entry.options)}")
 
     return True
 
@@ -53,9 +53,9 @@ class SolarmanMode(SolarmanEntity, SelectEntity):
     async def async_select_option(self, option: str):
         await self.coordinator.device.endpoint.load()
         if option:
-            await request(self.coordinator.device.config.host, LOGGER_CMD, LOGGER_SET, {"yz_tmode": "cmd" if option == "Data collection" else "throughput"})
+            await self.coordinator.device.endpoint.request(LOGGER_CMD, LOGGER_SET, {"yz_tmode": "cmd" if option == "Data collection" else "throughput"})
             await self.coordinator.device.endpoint.load()
-            await request(self.coordinator.device.config.host, LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
+            await self.coordinator.device.endpoint.request(LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
         self.async_write_ha_state()
 
 class SolarmanCloud(SolarmanEntity, SelectEntity, RestoreEntity):
@@ -92,7 +92,7 @@ class SolarmanCloud(SolarmanEntity, SelectEntity, RestoreEntity):
         if (disabled := option == "Disabled") or (endpoints := self._attr_extra_state_attributes["endpoints"]):
             address_a, domain_a, port_a, protocol_a = endpoints[0]
             address_b, domain_b, port_b, protocol_b = endpoints[1] if len(endpoints) > 1 else ("", "", "", "TCP")
-            await request(self.coordinator.device.config.host, LOGGER_CMD, LOGGER_SET,
+            await self.coordinator.device.endpoint.request(LOGGER_CMD, LOGGER_SET,
                 {
                     "server_a": ",,,TCP" if disabled else f"{address_a},{domain_a},{port_a},{protocol_a}",
                     "cnmo_ip_a": "" if disabled else address_a,
@@ -107,7 +107,7 @@ class SolarmanCloud(SolarmanEntity, SelectEntity, RestoreEntity):
                 }
             )
             await self.coordinator.device.endpoint.load()
-            await request(self.coordinator.device.config.host, LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
+            await self.coordinator.device.endpoint.request(LOGGER_SUCCESS, LOGGER_CMD, LOGGER_RESTART_DATA)
         self.async_write_ha_state()
 
 class SolarmanSelectEntity(SolarmanWritableEntity, SelectEntity):

@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section, AbortFlow
 from homeassistant.config_entries import DEFAULT_DISCOVERY_UNIQUE_ID, ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers import config_validation as cv, device_registry as dr
-from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig
+from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, TextSelector, TextSelectorConfig, TextSelectorType
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.typing import DiscoveryInfoType
 
@@ -39,7 +39,9 @@ CONFIGURATION_SCHEMA = {
             vol.Optional(CONF_PACK, default = DEFAULT_[CONF_PACK], description = {SUGGESTED_VALUE: DEFAULT_[CONF_PACK]}): vol.All(vol.Coerce(int), vol.Range(min = -1, max = 20)),
             vol.Optional(CONF_BATTERY_NOMINAL_VOLTAGE, default = DEFAULT_[CONF_BATTERY_NOMINAL_VOLTAGE], description = {SUGGESTED_VALUE: DEFAULT_[CONF_BATTERY_NOMINAL_VOLTAGE]}): cv.positive_float,
             vol.Optional(CONF_BATTERY_LIFE_CYCLE_RATING, default = DEFAULT_[CONF_BATTERY_LIFE_CYCLE_RATING], description = {SUGGESTED_VALUE: DEFAULT_[CONF_BATTERY_LIFE_CYCLE_RATING]}): cv.positive_int,
-            vol.Optional(CONF_MB_SLAVE_ID, default = DEFAULT_[CONF_MB_SLAVE_ID], description = {SUGGESTED_VALUE: DEFAULT_[CONF_MB_SLAVE_ID]}): cv.positive_int
+            vol.Optional(CONF_MB_SLAVE_ID, default = DEFAULT_[CONF_MB_SLAVE_ID], description = {SUGGESTED_VALUE: DEFAULT_[CONF_MB_SLAVE_ID]}): cv.positive_int,
+            vol.Optional(CONF_USERNAME, default = DEFAULT_[CONF_USERNAME], description = {SUGGESTED_VALUE: DEFAULT_[CONF_USERNAME]}): str,
+            vol.Optional(CONF_PASSWORD, default = DEFAULT_[CONF_PASSWORD], description = {SUGGESTED_VALUE: DEFAULT_[CONF_PASSWORD]}): TextSelector(TextSelectorConfig(type = TextSelectorType.PASSWORD))
         }),
         {"collapsed": True}
     )
@@ -51,7 +53,9 @@ async def data_schema(hass: HomeAssistant, data_schema: dict[str, Any]) -> vol.S
     return vol.Schema(data_schema)
 
 def validate_connection(user_input: dict[str, Any]) -> dict[str, Any]:
-    _LOGGER.debug(f"validate_connection: {user_input}")
+    _LOGGER.debug(f"validate_connection: {redact_credentials(user_input)}")
+    if ":" in user_input.get(CONF_ADDITIONAL_OPTIONS, {}).get(CONF_USERNAME, ""):
+        return {"base": "invalid_username"}
     error = "unknown"
     try:
         if host := user_input.get(CONF_HOST, IP_ANY):
@@ -65,9 +69,9 @@ def validate_connection(user_input: dict[str, Any]) -> dict[str, Any]:
     except Exception as e:
         _LOGGER.exception(f"validate_connection: {strepr(e)}")
     else:
-        _LOGGER.debug(f"validate_connection: validation passed: {user_input}")
+        _LOGGER.debug(f"validate_connection: validation passed: {redact_credentials(user_input)}")
         return None
-    _LOGGER.debug(f"validate_connection: validation failed: {user_input}")
+    _LOGGER.debug(f"validate_connection: validation failed: {redact_credentials(user_input)}")
     return {"base": error}
 
 def remove_defaults(user_input: dict[str, Any]):
@@ -115,7 +119,7 @@ class ConfigFlowHandler(ConfigFlow, domain = DOMAIN):
         return await self._handle_discovery(**asdict(discovery_info), mac = discovery_info.macaddress)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        _LOGGER.debug(f"ConfigFlowHandler.async_step_user: {user_input}")
+        _LOGGER.debug(f"ConfigFlowHandler.async_step_user: {redact_credentials(user_input)}")
         if user_input is None or not user_input.get(CONF_NAME):
             name = None if not user_input else user_input.get("hostname")
             for i in range(0, 1000):
@@ -154,7 +158,7 @@ class OptionsFlowHandler(OptionsFlow):
         self.entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        _LOGGER.debug(f"OptionsFlowHandler.async_step_init: user_input: {user_input}, current: {self.entry.options}")
+        _LOGGER.debug(f"OptionsFlowHandler.async_step_init: user_input: {redact_credentials(user_input)}, current: {redact_credentials(self.entry.options)}")
         if user_input is None:
             return self.async_show_form(step_id = "init", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CONFIGURATION_SCHEMA), self.entry.options))
         if errors := validate_connection(user_input):

@@ -9,7 +9,8 @@
       "cannot_connect": "Non se puido conectar",
       "invalid_host": "Nome de host ou enderezo IP non válidos",
       "timeout_connect": "Esgotouse o tempo de espera ao establecer a conexión",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "invalid_username": "O nome de usuario da interface web do logger non pode conter dous puntos"
     },
     "step": {
       "user": {
@@ -38,7 +39,9 @@
               "pack": "Número de módulos de batería",
               "battery_nominal_voltage": "Tensión nominal da batería de ións de litio",
               "battery_life_cycle_rating": "Vida útil prevista da batería de ións de litio (ciclos)",
-              "mb_slave_id": "ID do dispositivo escravo Modbus (normalmente 1)"
+              "mb_slave_id": "ID do dispositivo escravo Modbus (normalmente 1)",
+              "username": "Nome de usuario da interface web do logger",
+              "password": "Contrasinal da interface web do logger"
             }
           }
         }
@@ -50,7 +53,8 @@
       "cannot_connect": "Non se puido conectar",
       "invalid_host": "Nome de host ou enderezo IP non válidos",
       "timeout_connect": "Esgotouse o tempo de espera ao establecer a conexión",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "invalid_username": "O nome de usuario da interface web do logger non pode conter dous puntos"
     },
     "step": {
       "init": {
@@ -77,7 +81,9 @@
               "pack": "Número de módulos de batería",
               "battery_nominal_voltage": "Tensión nominal da batería de ións de litio",
               "battery_life_cycle_rating": "Vida útil prevista da batería de ións de litio (ciclos)",
-              "mb_slave_id": "ID do dispositivo escravo Modbus (normalmente 1)"
+              "mb_slave_id": "ID do dispositivo escravo Modbus (normalmente 1)",
+              "username": "Nome de usuario da interface web do logger",
+              "password": "Contrasinal da interface web do logger"
             }
           }
         }
