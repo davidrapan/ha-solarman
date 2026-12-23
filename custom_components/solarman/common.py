@@ -16,8 +16,9 @@ from typing import Any, Iterable
 from ipaddress import IPv4Address, AddressValueError
 from aiohttp import ClientSession, ClientError, ContentTypeError
 
+from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.util import slugify as _slugify
-from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceEntry, DeviceInfo, format_mac
 
 from .const import *
 
@@ -159,6 +160,10 @@ def process_profile(filename, parameters):
 async def yaml_open(file):
     async with aiofiles.open(file) as f:
         return yaml.safe_load(await f.read())
+
+def get_config_entry_id(device: DeviceEntry):
+    # primary_config_entry is deprecated since HA 2026.8 (removed in 2027.10), a device belongs to a single config entry instead
+    return device.config_entry_id if (MAJOR_VERSION, MINOR_VERSION) >= (2026, 8) else device.primary_config_entry
 
 def build_configuration_url(host: str):
     return f"http://{host}/config_hide.html"
