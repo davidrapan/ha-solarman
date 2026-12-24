@@ -99,7 +99,7 @@ class SolarmanNestedSensor(SolarmanSensorEntity):
             self.coordinator.device.info[device_serial_number]["manufacturer"] = parent_device_info["manufacturer"]
             self.coordinator.device.info[device_serial_number]["model"] = None
         self._attr_device_info = self.coordinator.device.info[device_serial_number]
-        self._attr_name.replace(f"{sensor["group"]} ", '')
+        self._attr_name = self._attr_name.replace(f"{sensor["group"]} ", '')
 
 class SolarmanRestoreSensor(SolarmanSensor, RestoreSensor):
     async def async_added_to_hass(self) -> None:
