@@ -44,6 +44,21 @@
 - Click ADD INTEGRATION, search for and select **Solarman**
 - Enter the appropriate details (should be autodiscovered under most circumstances) and click SUBMIT
 
+### Afore BNT T4 with an LSW-3 logger
+
+Select `afore_t4_rs485.yaml` manually with transport `tcp`, port `8899`, and the
+inverter's COM1 address (usually 1). Leave COM1 set to RS485. The logger must
+answer local discovery on UDP 48899 so the integration can obtain its serial.
+
+This read-only profile uses [Afore command 0x10](https://forum.arturhome.pl/t/afore-home-assistant/5117/23)
+inside Solarman V5. One request every 10 seconds supplies all readings. PV1 and
+PV2 power are calculated from voltage and current. Use Total Production for the
+Energy dashboard. Captures were verified on a BNT006KTL T4 with LSW3_15_1E03_1.23.
+The existing Modbus profiles are separate.
+
+Run the offline tests from the repository root with Home Assistant and aiofiles
+installed using `python -m unittest discover -s tests -v`.
+
 ## 👤 Contributors
 <a href="https://github.com/davidrapan/ha-solarman/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=davidrapan/ha-solarman" />

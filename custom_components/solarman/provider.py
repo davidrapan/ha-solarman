@@ -50,6 +50,11 @@ class ConfigurationProvider:
         return self._options.get(CONF_LOOKUP_FILE, DEFAULT_[CONF_LOOKUP_FILE])
 
     @cached_property
+    def is_afore_rs485(self) -> bool:
+        # Discovery runs before the profile parser is initialized.
+        return self.filename == "afore_t4_rs485.yaml"
+
+    @cached_property
     def mb_slave_id(self) -> int:
         return self._additional_options.get(CONF_MB_SLAVE_ID, DEFAULT_[CONF_MB_SLAVE_ID])
 
@@ -89,6 +94,8 @@ class EndPointProvider:
                 self.serial = d["serial"]
                 self.host = d["ip"]
                 self.mac = d["mac"]
+                if self.is_afore_rs485:
+                    return  # Keep the logger's existing network and cloud configuration.
                 self.info = await request(self.host, LOGGER_SET)
                 if next(iter(LOGGER_REGEX["setting_protocol"].finditer(self.info))).group(1) != "TCP" if "tcp" in self.transport else "UDP" or next(iter(LOGGER_REGEX["setting_cs"].finditer(self.info))).group(1) != "SERVER" if "tcp" in self.transport else "" or next(iter(LOGGER_REGEX["setting_port"].finditer(self.info))).group(1) != self.port or next(iter(LOGGER_REGEX["setting_ip"].finditer(self.info))).group(1) != IP_ANY or next(iter(LOGGER_REGEX["setting_timeout"].finditer(self.info))).group(1) != "300":
                     await request(self.host, LOGGER_CMD, LOGGER_SET,

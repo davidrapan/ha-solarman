@@ -44,6 +44,8 @@ class Device():
 
     async def setup(self):
         try:
+            if self.config.is_afore_rs485 and self.config.transport != "tcp":
+                raise RuntimeError("Afore RS485 requires Solarman V5 over TCP")
             self.endpoint = await EndPointProvider(self.config).init()
             self.modbus = Solarman(*self.endpoint.connection)
             self.profile = await ProfileProvider(self.config, self.endpoint).init(self.get)
@@ -62,6 +64,8 @@ class Device():
             await self.modbus.close()
 
     async def execute(self, code, address, **kwargs):
+        if self.config.is_afore_rs485:
+            raise NotImplementedError("Modbus services are unavailable for the read-only Afore RS485 profile")
         _LOGGER.debug(f"[{self.endpoint.host}] Request {code:02} ❘ 0x{code:02X} ~ {address:04} ❘ 0x{address:04X}: {kwargs}")
 
         try:
@@ -88,7 +92,12 @@ class Device():
         _LOGGER.debug(f"[{self.endpoint.host}] Scheduling {scount} query request{'s' if scount != 1 else ''}: {scheduled} #{runtime}")
 
         try:
-            result = await self.execute_bulk(requests, scheduled)
+            if self.config.is_afore_rs485:
+                # A single generation record contains all virtual registers.
+                words = await self.modbus.read_afore()
+                result = self.profile.parser.process({(get_request_code(scheduled[0]), 0): words})
+            else:
+                result = await self.execute_bulk(requests, scheduled)
         except ValueError:
             pass
         except Exception as e:

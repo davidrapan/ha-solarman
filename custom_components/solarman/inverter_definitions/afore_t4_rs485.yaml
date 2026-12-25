@@ -1,0 +1,82 @@
+# Afore three-phase RS485, command 0x10 via LSW-3 TCP. Tested on BNT006KTL T4.
+# https://forum.arturhome.pl/t/afore-home-assistant/5117/23
+# Virtual word offsets in one response, not writable Modbus addresses.
+info:
+  manufacturer: Afore
+  model: BNT T4 RS485
+
+default:
+  update_interval: 10
+  code: 0x10
+  digits: 3
+
+parameters:
+  # InverterState (bytes 0-11). Byte 11 contains the operating flags.
+  - group: Status
+    items:
+      - {platform: binary_sensor, name: Generating, registers: [5], bit: 1, rule: 1}
+      - {platform: binary_sensor, name: Grid Normal, registers: [5], bit: 2, rule: 1}
+      - {platform: binary_sensor, name: Inverter Running, registers: [5], bit: 5, rule: 1}
+
+  - group: Diagnostics
+    class: problem
+    category: diagnostic
+    items:
+      - {platform: binary_sensor, name: Inverter Fault, registers: [0, 1, 2, 3, 4], mask: 0x3f4f0003ffffffff003f, rule: 1}
+      - {platform: binary_sensor, name: Overtemperature, registers: [1], bit: 14, rule: 1}
+      - {platform: binary_sensor, name: PV Overvoltage, registers: [1], bit: 5, rule: 1}
+      - {platform: binary_sensor, name: Grid Voltage Fault, registers: [1, 2], mask: 0x02001180, rule: 1}
+      - {platform: binary_sensor, name: Isolation Fault, registers: [2], bit: 3, rule: 1}
+
+  # RunInfo (bytes 12-39). Voltage values are in tenths of a volt.
+  - group: Grid
+    state_class: measurement
+    items:
+      - {name: Grid L1 Voltage, registers: [6], class: voltage, uom: V, scale: 0.1, rule: 1}
+      - {name: Grid L2 Voltage, registers: [7], class: voltage, uom: V, scale: 0.1, rule: 1}
+      - {name: Grid L3 Voltage, registers: [8], class: voltage, uom: V, scale: 0.1, rule: 1}
+      - {name: Grid L1 Current, registers: [9], class: current, uom: A, scale: 0.1, rule: 1}
+      - {name: Grid L2 Current, registers: [10], class: current, uom: A, scale: 0.1, rule: 1}
+      - {name: Grid L3 Current, registers: [11], class: current, uom: A, scale: 0.1, rule: 1}
+      - {name: Grid Frequency, registers: [16], class: frequency, uom: Hz, scale: 0.1, rule: 1}
+
+  - group: PV
+    state_class: measurement
+    items:
+      - {name: PV1 Voltage, registers: [12], class: voltage, uom: V, scale: 0.1, rule: 1}
+      - {name: PV1 Current, registers: [13], class: current, uom: A, scale: 0.1, rule: 1}
+      - {name: PV2 Voltage, registers: [14], class: voltage, uom: V, scale: 0.1, rule: 1}
+      - {name: PV2 Current, registers: [15], class: current, uom: A, scale: 0.1, rule: 1}
+      - name: PV1 Power
+        class: power
+        uom: W
+        rule: 1
+        scale: 0.1
+        sensors:
+          - registers: [12]
+            multiply:
+              registers: [13]
+      - name: PV2 Power
+        class: power
+        uom: W
+        rule: 1
+        scale: 0.1
+        sensors:
+          - registers: [14]
+            multiply:
+              registers: [15]
+
+  - group: Temperature
+    state_class: measurement
+    items:
+      - {name: Module Temperature, registers: [17], class: temperature, uom: "°C", scale: 0.1, rule: 2}
+      - {name: Housing Temperature, registers: [18], class: temperature, uom: "°C", scale: 0.1, rule: 2}
+
+  # FurnishPowerInfo (bytes 40-59). The parser wants the low word first.
+  - group: Production
+    items:
+      - {name: Daily Production, registers: [21, 20], class: energy, uom: kWh, suggested_display_precision: 3, scale: 0.001, state_class: total_increasing, rule: 1}
+      - {name: Peak Power, registers: [23, 22], class: power, uom: W, state_class: measurement, rule: 1}
+      - {name: Production Power, registers: [25, 24], class: power, uom: W, state_class: measurement, rule: 1}
+      - {name: Daily Runtime, registers: [27, 26], class: duration, uom: s, rule: 1}
+      - {name: Total Production, registers: [29, 28], class: energy, uom: kWh, suggested_display_precision: 3, scale: 0.001, state_class: total_increasing, rule: 1}

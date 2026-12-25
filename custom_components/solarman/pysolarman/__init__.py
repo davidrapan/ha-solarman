@@ -9,6 +9,7 @@ from random import randrange
 from logging import getLogger
 from multiprocessing import Event
 
+from . import afore
 from .umodbus.functions import FUNCTION_CODES
 from .umodbus.exceptions import error_code_to_exception_map
 from .umodbus.client.serial.redundancy_check import get_crc
@@ -67,6 +68,7 @@ class Solarman:
         self.transport = transport
         self.serial = serial
         self.slave = slave
+        self._afore_token = 0
         self.timeout = timeout
 
         self._keeper: asyncio.Task | None = None
@@ -191,8 +193,17 @@ class Solarman:
     async def _keeper_loop(self):
         while True:
             try:
-                data = await self._reader.read(1024)
-            except ConnectionResetError:
+                if self._afore_token:
+                    # An escaped record may span TCP reads. Consume exactly one V5 envelope.
+                    header = await self._reader.readexactly(3)
+                    size = int.from_bytes(header[1:3], "little")
+                    if header[:1] != PROTOCOL.START or not 1 <= size <= 1024:
+                        self._writer.close()
+                        break
+                    data = header + await self._reader.readexactly(size + 10)
+                else:
+                    data = await self._reader.read(1024)
+            except (ConnectionResetError, asyncio.IncompleteReadError):
                 _LOGGER.debug(f"[{self.host}] Connection is reset by the peer. Will try to restart the connection")
                 break
             if data == b"":
@@ -264,7 +275,20 @@ class Solarman:
         finally:
             self._data_event.clear()
 
-    async def _parse_adu_from_sol_response(self, code: int, address: int, **kwargs) -> list[int]:
+    async def read_afore(self) -> list[int]:
+        """Read one Afore generation record via the logger's V5 serial tunnel."""
+        if self.transport != "tcp" or not self.serial:
+            raise FrameError("Afore RS485 requires TCP and a discovered logger serial")
+        async with asyncio.timeout(self.timeout * 6), self._lock:
+            self._afore_token = self._afore_token % 65535 + 1
+            try:
+                request = afore.build_request(self.slave, self._afore_token)
+                data = await self._exchange_v5(request, strict=True)
+                return afore.decode_response(data, self.slave, self._afore_token)
+            except ValueError as exc:
+                raise FrameError(str(exc)) from exc
+
+    async def _exchange_v5(self, req: bytes, *, strict: bool = False) -> bytes:
         async def _get_sol_response(frame: bytes) -> bytes:
             request_frame = self._protocol_header(15 + len(frame),
                 PROTOCOL.CONTROL_CODE.REQUEST,
@@ -274,12 +298,15 @@ class Solarman:
                 + PROTOCOL.PLACEHOLDER4 # delivery|poweron|offset time
                 + frame)
             return await self._send_receive_frame(request_frame + self._protocol_trailer(request_frame))
-        req = rtu.function_code_to_function_map[code](self.slave, address, **kwargs)
         res = await _get_sol_response(req)
         if self.serial_bytes == PROTOCOL.PLACEHOLDER3 and self.transport == "tcp":
             self.serial = res[7:11]
             _LOGGER.debug(f"[{self.host}] SERIAL_SET: {self.serial}")
             res = await _get_sol_response(req)
+        if strict and (len(res) < 27 or int.from_bytes(res[1:3], "little") != len(res) - 13
+                       or res[3:4] != PROTOCOL.CONTROL_CODE_SUFFIX or res[7:11] != self.serial_bytes
+                       or res[11:12] != PROTOCOL.FRAME_TYPE):
+            raise FrameError("Unexpected Solarman V5 envelope")
         if res[4] != self._get_response_code(PROTOCOL.CONTROL_CODE.REQUEST):
             raise FrameError("Invalid control code")
         if res[5] != self._sequence_number:
@@ -288,7 +315,11 @@ class Solarman:
             _LOGGER.debug(f"[{self.host}] UNEXPECTED_FRAME_TYPE: {int.from_bytes(res[11:12])}")
         if res[-2] != self._calculate_checksum(res[1:-2]):
             raise FrameError("Invalid checksum")
-        res = res[25:-2]
+        return res[25:-2]
+
+    async def _parse_adu_from_sol_response(self, code: int, address: int, **kwargs) -> list[int]:
+        req = rtu.function_code_to_function_map[code](self.slave, address, **kwargs)
+        res = await self._exchange_v5(req)
         if len(res) < 5: # Short version of modbus exception (undocumented)
             if len (res) > 0 and (modbusError := error_code_to_exception_map.get(res[0])):
                 raise modbusError()

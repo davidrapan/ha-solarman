@@ -48,6 +48,11 @@ async def async_setup(hass: HomeAssistant, _: ConfigType):
 
     return True
 
+def _entry_platforms(config_entry):
+    if config_entry.runtime_data.device.config.is_afore_rs485:
+        return [Platform.SENSOR, Platform.BINARY_SENSOR]
+    return _PLATFORMS
+
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
     _LOGGER.debug(f"async_setup_entry({config_entry.as_dict()})")
 
@@ -75,9 +80,10 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coord
 
     # Forward setup
     #
-    _LOGGER.debug(f"async_setup_entry: hass.config_entries.async_forward_entry_setups: {_PLATFORMS}")
+    platforms = _entry_platforms(config_entry)
+    _LOGGER.debug(f"async_setup_entry: hass.config_entries.async_forward_entry_setups: {platforms}")
 
-    await hass.config_entries.async_forward_entry_setups(config_entry, _PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(config_entry, platforms)
 
     # Add update listener
     #
@@ -96,9 +102,10 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coor
 
     # Forward unload
     #
-    _LOGGER.debug(f"async_unload_entry: hass.config_entries.async_unload_platforms: {_PLATFORMS}")
+    platforms = _entry_platforms(config_entry)
+    _LOGGER.debug(f"async_unload_entry: hass.config_entries.async_unload_platforms: {platforms}")
 
-    return await hass.config_entries.async_unload_platforms(config_entry, _PLATFORMS)
+    return await hass.config_entries.async_unload_platforms(config_entry, platforms)
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
     _LOGGER.debug(f"async_migrate_entry({config_entry.as_dict()})")
