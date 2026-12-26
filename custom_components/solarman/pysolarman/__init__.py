@@ -97,7 +97,8 @@ class Solarman:
         match value:
             case int():
                 self._serial = value
-                self.serial_bytes = struct.pack("<I", value) if 2147483648 <= value <= 4294967295 else PROTOCOL.PLACEHOLDER3
+                # Any non-zero 32-bit serial is valid, older loggers use serials < 2^31 (e.g. LSW-3 17xxxxxxxx) and do not answer a placeholder serial
+                self.serial_bytes = struct.pack("<I", value) if 0 < value <= 0xFFFFFFFF else PROTOCOL.PLACEHOLDER3
             case bytes():
                 self._serial = int.from_bytes(value, "little")
                 self.serial_bytes = value
@@ -275,7 +276,7 @@ class Solarman:
             return await self._send_receive_frame(request_frame + self._protocol_trailer(request_frame))
         req = rtu.function_code_to_function_map[code](self.slave, address, **kwargs)
         res = await _get_sol_response(req)
-        if self.serial_bytes == PROTOCOL.PLACEHOLDER3:
+        if self.serial_bytes == PROTOCOL.PLACEHOLDER3 and self.transport == "tcp":
             self.serial = res[7:11]
             _LOGGER.debug(f"[{self.host}] SERIAL_SET: {self.serial}")
             res = await _get_sol_response(req)
@@ -293,7 +294,10 @@ class Solarman:
                 raise modbusError()
             raise FrameError("Invalid modbus frame")
         if res.endswith(PROTOCOL.PLACEHOLDER2) and get_crc(res[:-4]) == res[-4:-2]: # Double CRC (XXXX0000) correction
-            res = res[:-2]
+            try:
+                return rtu.parse_response_adu(res, req)
+            except:
+                res = res[:-2]
         return rtu.parse_response_adu(res, req)
 
     async def _parse_adu_from_rtu_response(self, code: int, address: int, **kwargs) -> list[int]:
