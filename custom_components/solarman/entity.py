@@ -166,7 +166,10 @@ class SolarmanWritableEntity(SolarmanEntity):
                     writeback_data[self.register + idx - self.writeback_register] = val
             register = self.writeback_register
             data = writeback_data
-        if (current_data == (data if self.code_write > FUNCTION_CODE.WRITE_SINGLE_REGISTER else ensure_list(data)) or await self.coordinator.device.execute(self.code_write, register, data = data) > 0) and state is not None:
+        if current_data != ensure_list(data):
+            # Raises on failure; FC06 echoes the written value, so 0 is not an error
+            await self.coordinator.device.execute(self.code_write, register, data = data)
+        if state is not None:
             self.set_state(state, value)
             self.async_write_ha_state()
             #await self.entity_description.update_fn(self.coordinator., int(value))
