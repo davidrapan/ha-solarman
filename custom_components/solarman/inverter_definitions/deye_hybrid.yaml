@@ -287,6 +287,7 @@ parameters:
         alt: DC1 Current
         mppt: 1
         class: "current"
+        state_class: "measurement"
         uom: "A"
         scale: 0.1
         rule: 1
@@ -506,7 +507,8 @@ parameters:
         registers: [0x0051, 0x0052]
         icon: "mdi:transmission-tower-import"
         validation:
-          min: 0.1
+          min: 0
+          dev: 100
 
       - name: "Today Load Consumption"
         friendly_name: Today's Load Consumption
@@ -623,7 +625,7 @@ parameters:
           - operator: subtract
             registers: [0x0055, 0x0056]
         validation:
-          min: 1
+          min: 0
 
   - group: Battery
     items:
@@ -797,6 +799,15 @@ parameters:
         registers: [0x00A9]
         icon: "mdi:transmission-tower"
         attributes: [inverse]
+
+      - name: "Grid Reactive Power"
+        description: "V120 reg 492"
+        class: "reactive_power"
+        state_class: "measurement"
+        uom: "var"
+        rule: 2
+        registers: [0x01EC]
+        icon: "mdi:transmission-tower"
 
       - name: "External CT1 Current"
         l: 1
@@ -1024,6 +1035,8 @@ parameters:
         sensors:
           - registers: [0x00BA]
           - registers: [0x00BB]
+          - registers: [0x00BC]
+          - registers: [0x00BD]
           - signed:
             registers: [0x00BE]
           - operator: subtract
@@ -1038,6 +1051,9 @@ parameters:
         rule: 2
         offset: 1000
         registers: [0x005A]
+        validation:
+          min: -20
+          max: 110
 
       - name: "Temperature"
         class: "temperature"
@@ -1047,6 +1063,9 @@ parameters:
         rule: 2
         offset: 1000
         registers: [0x005B]
+        validation:
+          min: -20
+          max: 110
 
       - name: "Grid"
         update_interval: 30
@@ -1061,7 +1080,7 @@ parameters:
         class: "power"
         state_class: "measurement"
         uom: "W"
-        rule: 1
+        rule: 2
         registers: [0x00A6]
 
       - name: "Generator Voltage"
@@ -1280,9 +1299,13 @@ parameters:
             value: No Battery
 
       - name: "Battery Wake Up"
+        description: "V120 reg 214 (0: enabled, 1: disable)"
         platform: "switch"
         rule: 1
         registers: [0x00D6]
+        value:
+          on: 0
+          off: 1
 
       - name: Battery Resistance
         platform: number
@@ -2179,12 +2202,22 @@ parameters:
           - key: 0x0003
             value: "Both"
 
-      - name: Microinverter Export cut-off
-        platform: "switch"
+      - name: "Inverter output voltage"
+        description: "V120 reg 280 bits 0-3 (single-phase grid type)"
+        class: "enum"
         rule: 1
         registers: [0x0118]
-        value:
-          bit: 0
+        mask: 0x000F
+        lookup:
+          - key: 0
+            value: "230 V"
+          - key: 1
+            value: "220 V"
+          - key: 2
+            value: "240 V"
+          - key: 3
+            value: "200 V"
+        icon: "mdi:sine-wave"
 
       - name: Generator Peak shaving
         platform: "switch"
@@ -2211,7 +2244,8 @@ parameters:
         value:
           bit: 12
 
-      - name: Off Grid
+      - name: "External CT direction auto-detect"
+        description: "V120 reg 281 (was mislabeled Off Grid). Real forced off-grid is reg 416"
         platform: switch
         rule: 1
         range:
@@ -2489,3 +2523,133 @@ parameters:
             value: "Vacancy"
           - bit: 1
             value: "OCP"
+
+  - group: Advanced
+    update_interval: 60
+    items:
+      - name: "MPPT Multi-Point Scanning"
+        description: "V120 reg 28 bit 5"
+        platform: "switch"
+        rule: 1
+        registers: [0x001C]
+        value:
+          bit: 5
+        icon: "mdi:solar-panel"
+
+      - name: "Low Power Mode"
+        description: "V120 reg 28 bit 2 (low power mode when battery is low)"
+        platform: "switch"
+        rule: 1
+        registers: [0x001C]
+        value:
+          bit: 2
+        icon: "mdi:leaf"
+
+      - name: "Low Noise Mode"
+        description: "V120 reg 34"
+        platform: "switch"
+        rule: 1
+        range:
+          min: 0
+          max: 1
+        registers: [0x0022]
+        icon: "mdi:fan-minus"
+
+      - name: "Import power limiter"
+        description: "V120 reg 36"
+        platform: "number"
+        class: "power"
+        uom: "W"
+        rule: 1
+        registers: [0x0024]
+        configurable:
+          mode: box
+        range:
+          min: 0
+          max: 24000
+        icon: "mdi:transmission-tower-import"
+
+      - name: "Forced off-grid"
+        description: "V120 reg 416"
+        platform: "binary_sensor"
+        rule: 1
+        registers: [0x01A0]
+        icon: "mdi:transmission-tower-off"
+
+      - name: "SD Card Status"
+        description: "V120 reg 94 (1000: fault, 2000: normal)"
+        class: "enum"
+        rule: 1
+        registers: [0x005E]
+        lookup:
+          - key: 1000
+            value: "Fault"
+          - key: 2000
+            value: "Normal"
+        icon: "mdi:micro-sd"
+
+      - name: "CT Ratio"
+        description: "V120 reg 327 (external CT ratio, e.g. 2000 = 2000:1)"
+        rule: 1
+        registers: [0x0147]
+        icon: "mdi:current-ac"
+
+      - name: "EV Charge Solar Only"
+        description: "V120 reg 489 bit 0"
+        platform: "switch"
+        rule: 1
+        registers: [0x01E9]
+        value:
+          bit: 0
+        icon: "mdi:ev-station"
+
+      - name: "EV Off-Grid SOC"
+        description: "V120 reg 489 high byte"
+        class: "battery"
+        state_class: "measurement"
+        uom: "%"
+        rule: 1
+        mask: 0xFF00
+        divide: 256
+        registers: [0x01E9]
+        icon: "mdi:car-electric"
+
+      - name: "EV Charge Max Power"
+        description: "V120 reg 490"
+        platform: "number"
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        rule: 1
+        registers: [0x01EA]
+        configurable:
+          mode: box
+        range:
+          min: 0
+          max: 24000
+        icon: "mdi:ev-station"
+
+  - group: Deye Battery
+    update_interval: 60
+    items:
+      - name: "Deye Battery Packs"
+        description: "V120 reg 10002 (connected Deye battery pack count)"
+        rule: 1
+        registers: [0x2712]
+        icon: "mdi:battery-sync"
+
+      - name: "Deye Battery SOH"
+        description: "V120 reg 10006 (Deye battery pack State of Health)"
+        state_class: "measurement"
+        uom: "%"
+        rule: 1
+        registers: [0x2716]
+        icon: "mdi:battery-heart-variant"
+
+      - name: "Deye Battery Remaining Capacity"
+        description: "V120 reg 10007 (Deye battery remaining capacity)"
+        state_class: "measurement"
+        uom: "Ah"
+        rule: 1
+        registers: [0x2717]
+        icon: "mdi:battery-high"
