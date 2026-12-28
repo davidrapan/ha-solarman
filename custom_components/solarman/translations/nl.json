@@ -1,0 +1,128 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dit apparaat is al geconfigureerd",
+      "already_configured_device": "Dit apparaat is al geconfigureerd",
+      "already_in_progress": "De configuratie is al gestart"
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "invalid_host": "Ongeldige hostnaam of ongeldig IP-adres",
+      "timeout_connect": "Time-out bij het maken van de verbinding",
+      "unknown": "Onverwachte fout"
+    },
+    "step": {
+      "user": {
+        "title": "Configuratie van de omvormer",
+        "data": {
+          "name": "Apparaatnaam",
+          "host": "Hostnaam of IP-adres",
+          "port": "Poort",
+          "transport": "Transportprotocol",
+          "lookup_file": "Profiel"
+        },
+        "data_description": {
+          "name": "Deze naam wordt vóór de naam van elke sensor geplaatst. Je kunt hem naar wens aanpassen.",
+          "host": "Hostnaam of IP-adres van het apparaat waarmee je verbinding wilt maken",
+          "port": "Poort (8899) van het apparaat waarmee je verbinding wilt maken",
+          "transport": "Transportprotocol voor communicatie met het apparaat",
+          "lookup_file": "Het YAML-bestand met de parameterdefinities van de omvormer"
+        },
+        "sections": {
+          "additional_options": {
+            "name": "Aanvullende opties",
+            "data": {
+              "mod": "Modificator",
+              "mppt": "Aantal MPPT's",
+              "phase": "Aantal fasen",
+              "pack": "Aantal accupakketten",
+              "battery_nominal_voltage": "Nominale spanning van de lithium-ionaccu",
+              "battery_life_cycle_rating": "Verwacht aantal laadcycli van de lithium-ionaccu",
+              "mb_slave_id": "Modbus-slave-ID (meestal 1)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "invalid_host": "Ongeldige hostnaam of ongeldig IP-adres",
+      "timeout_connect": "Time-out bij het maken van de verbinding",
+      "unknown": "Onverwachte fout"
+    },
+    "step": {
+      "init": {
+        "title": "Configuratie van de omvormer",
+        "data": {
+          "host": "Hostnaam of IP-adres",
+          "port": "Poort",
+          "transport": "Transportprotocol",
+          "lookup_file": "Profiel"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van het apparaat waarmee je verbinding wilt maken",
+          "port": "Poort (8899) van het apparaat waarmee je verbinding wilt maken",
+          "transport": "Transportprotocol voor communicatie met het apparaat",
+          "lookup_file": "Het YAML-bestand met de parameterdefinities van de omvormer"
+        },
+        "sections": {
+          "additional_options": {
+            "name": "Aanvullende opties",
+            "data": {
+              "mod": "Modificator",
+              "mppt": "Aantal MPPT's",
+              "phase": "Aantal fasen",
+              "pack": "Aantal accupakketten",
+              "battery_nominal_voltage": "Nominale spanning van de lithium-ionaccu",
+              "battery_life_cycle_rating": "Verwacht aantal laadcycli van de lithium-ionaccu",
+              "mb_slave_id": "Modbus-slave-ID (meestal 1)"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "tcp": "TCP",
+        "udp": "UDP",
+        "modbus_tcp": "Modbus TCP",
+        "modbus_rtu": "Modbus RTU"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today_battery_charge": {
+        "name": "Accu geladen vandaag"
+      },
+      "today_battery_discharge": {
+        "name": "Accu ontladen vandaag"
+      },
+      "today_battery_life_cycles": {
+        "name": "Laadcycli van de accu vandaag"
+      },
+      "today_energy_export": {
+        "name": "Teruggeleverde energie vandaag"
+      },
+      "today_energy_import": {
+        "name": "Afgenomen energie vandaag"
+      },
+      "today_generation": {
+        "name": "Opgewekte energie vandaag"
+      },
+      "today_load_consumption": {
+        "name": "Energieverbruik vandaag"
+      },
+      "today_losses": {
+        "name": "Energieverlies vandaag"
+      },
+      "today_production": {
+        "name": "Energieproductie vandaag"
+      }
+    }
+  }
+}
