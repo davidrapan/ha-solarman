@@ -52,6 +52,8 @@ REGISTERS_MIN_SPAN = "registers_min_span"
 REGISTERS_MAX_SIZE = "registers_max_size"
 DIGITS = "digits"
 
+VALIDATION_SETTLED_COUNT = 3
+
 DEFAULT_ = {
     "name": "Inverter",
     CONF_HOST: "",

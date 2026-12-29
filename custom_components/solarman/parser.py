@@ -21,6 +21,7 @@ class ParameterParser:
         self._digits = DEFAULT_[DIGITS]
         self._requests = None
         self._previous_result = {}
+        self._pending_result = {}
         self._result = {}
 
         self.info: dict[str, str] = {}
@@ -112,6 +113,7 @@ class ParameterParser:
 
     def reset(self):
         self._previous_result = {}
+        self._pending_result = {}
 
     def in_range(self, key, value, rule):
         if ((min := rule.get("min")) is not None and value < min) or ((max := rule.get("max")) is not None and value > max):
@@ -119,6 +121,12 @@ class ParameterParser:
             return False
 
         return True
+
+    def is_settled(self, key, value, dev):
+        previous_value, count = self._pending_result.get(key, (value, 0))
+        self._pending_result[key] = (value, count := count + 1 if abs(value - previous_value) <= dev else 1)
+
+        return count >= VALIDATION_SETTLED_COUNT
 
     def do_validate(self, key, value, rule):
         invalid = 0
@@ -128,10 +136,15 @@ class ParameterParser:
             invalid = 1
 
         if dev := rule.get("dev"):
-            if value and (previous_value := self._previous_result.get(key)) is not None and abs(value - previous_value) > dev:
+            # Deviation that persists is an actual change rather than a glitch, rejecting it would never end
+            if (previous_value := self._previous_result.get(key)) is not None and abs(value - previous_value) > dev and not self.is_settled(key, value, dev):
                 invalid |= 2
-            elif not invalid:
-                self._previous_result[key] = value
+            else:
+                self._pending_result.pop(key, None)
+                if not invalid:
+                    self._previous_result[key] = value
+                else:
+                    self._previous_result.pop(key, None)
 
         if invalid > 0 and (message := f"{key} validation failed, triggered by state: {value}{'' if previous_value is None else f' ({previous_value})'} with conditions: {rule}"):
             if "invalidate_all" in rule and ((inv := rule.get("invalidate_all")) is None or invalid & inv):
