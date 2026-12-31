@@ -1139,7 +1139,7 @@ parameters:
         uom: "V"
         scale: 0.001
         rule: 1
-        registers: [[], [5426], [5427]]
+        registers: [[], [5426], [5428]]
 
       - name: "Cell 1 - 21 Voltage"
         class: "voltage"
@@ -1736,7 +1736,7 @@ parameters:
         uom: "V"
         scale: 0.001
         rule: 1
-        registers: [[], [], [5469]]
+        registers: [[], [], [5470]]
 
       - name: "Cell 2 - 31 Voltage"
         class: "voltage"
@@ -1744,7 +1744,7 @@ parameters:
         uom: "V"
         scale: 0.001
         rule: 1
-        registers: [[], [], [5470]]
+        registers: [[], [], [5471]]
 
       - name: "Cell 2 - 0 Temperature"
         class: "temperature"
