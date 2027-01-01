@@ -4,15 +4,18 @@ from typing import Any
 from logging import getLogger
 from dataclasses import dataclass
 from propcache import cached_property
+from ipaddress import IPv4Address, IPv4Network
 from collections.abc import Awaitable, Callable
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.components import network
 
 from .const import *
 from .common import *
 from .discovery import discover
 from .parser import ParameterParser
+from .pysolarman.transparency import ExperimentalConfig, async_resolve
 
 _LOGGER = getLogger(__name__)
 
@@ -28,6 +31,26 @@ class ConfigurationProvider:
     @cached_property
     def _additional_options(self):
         return self._options.get(CONF_ADDITIONAL_OPTIONS, {})
+
+    @cached_property
+    def _experimental_options(self):
+        return self._options.get(CONF_EXPERIMENTAL_OPTIONS, {})
+
+    @cached_property
+    def auto_netp(self) -> bool:
+        return self.transport == "modbus_rtu" and self._experimental_options.get(CONF_AUTO_NETP, DEFAULT_[CONF_AUTO_NETP])
+
+    @cached_property
+    def netp_mode(self) -> str:
+        return self._experimental_options.get(CONF_NETP_MODE, DEFAULT_[CONF_NETP_MODE])
+
+    @cached_property
+    def listen_port(self) -> int:
+        return self._experimental_options.get(CONF_LISTEN_PORT, DEFAULT_[CONF_LISTEN_PORT])
+
+    @cached_property
+    def local_ip(self) -> str:
+        return self._experimental_options.get(CONF_LOCAL_IP, DEFAULT_[CONF_LOCAL_IP])
 
     @cached_property
     def name(self):
@@ -63,6 +86,8 @@ class EndPointProvider:
     mac = ""
     serial = 0
     info: str = None
+    experimental: ExperimentalConfig | None = None
+    foreign_local_ip: str | None = None # Detected address which the logger most likely cannot reach
 
     def __getattr__(self, attr: str) -> Any:
         return getattr(self.config, attr)
@@ -81,7 +106,26 @@ class EndPointProvider:
 
     async def init(self):
         await self.discover()
+        if self.auto_netp:
+            self.experimental = await self._get_experimental()
         return self
+
+    async def _get_experimental(self):
+        if self.netp_mode == NETP_MODE_CLIENT and not self.hass.config.internal_url:
+            raise ConnectionError("TCP client mode of the logger requires the internal URL of Home Assistant to be configured (Settings > System > Network)")
+        _LOGGER.warning(f"[{self.host}] Experimental options (LSW-5 Transparency) are enabled, logger is used as TCP {self.netp_mode}. Verified only with LSW5BLE_32_0432_1.02-D1")
+        local_ip = self.local_ip
+        if self.netp_mode == NETP_MODE_CLIENT and not local_ip:
+            host_ip = await async_resolve(self.host)
+            local_ip = await network.async_get_source_ip(self.hass, target_ip = host_ip)
+            if not await self._is_same_subnet(local_ip, host_ip):
+                self.foreign_local_ip = local_ip
+                _LOGGER.warning(f"[{self.host}] Detected local address {local_ip} is in a different subnet than the logger (Docker?). Set the local IP address manually or use the TCP server mode")
+        return ExperimentalConfig(self.netp_mode, self.listen_port, local_ip)
+
+    async def _is_same_subnet(self, local_ip: str, host_ip: str):
+        prefix = next((ip["network_prefix"] for adapter in await network.async_get_adapters(self.hass) for ip in adapter["ipv4"] if ip["address"] == local_ip), 24)
+        return IPv4Address(host_ip) in IPv4Network(f"{local_ip}/{prefix}", False)
 
     async def discover(self):
         try:

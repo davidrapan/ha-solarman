@@ -44,6 +44,17 @@
 - Click ADD INTEGRATION, search for and select **Solarman**
 - Enter the appropriate details (should be autodiscovered under most circumstances) and click SUBMIT
 
+### 🧪 LSW-5 in Transparency mode (Experimental)
+
+> [!WARNING]  
+> Experimental and disabled by default. Verified only with `LSW5BLE_32_0432_1.02-D1`. Solarman Cloud does not work in this mode.
+
+Loggers of the LSW-5 family switched to the `Transparency` mode (`http://<logger>/config_hide.html`) deliver data without the pauses of the `Data collection` mode, but their firmware stops accepting TCP connections about 20 seconds after start. The integration can restore that by itself:
+
+- Choose `Modbus RTU` as the transport protocol
+- Enable `AT+NETP Auto-Recovery` in `Experimental options`
+- Keep `TCP server` (Home Assistant connects to the logger) or choose `TCP client` (logger connects to the `Listening port` of Home Assistant; available only when the internal URL is configured in Settings > System > Network; when running in Docker publish the port and set the `Local IP address`)
+
 ## 👤 Contributors
 <a href="https://github.com/davidrapan/ha-solarman/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=davidrapan/ha-solarman" />

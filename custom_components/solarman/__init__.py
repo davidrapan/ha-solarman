@@ -18,7 +18,7 @@ from .const import *
 from .common import *
 from .services import register
 from .discovery import discover
-from .coordinator import Coordinator
+from .coordinator import Coordinator, sync_issues
 from .config_flow import ConfigFlowHandler
 
 _LOGGER = getLogger(__name__)
@@ -99,6 +99,11 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coor
     _LOGGER.debug(f"async_unload_entry: hass.config_entries.async_unload_platforms: {_PLATFORMS}")
 
     return await hass.config_entries.async_unload_platforms(config_entry, _PLATFORMS)
+
+async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
+    _LOGGER.debug(f"async_remove_entry({config_entry.entry_id})")
+
+    sync_issues(hass, config_entry.entry_id, {})
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
     _LOGGER.debug(f"async_migrate_entry({config_entry.as_dict()})")

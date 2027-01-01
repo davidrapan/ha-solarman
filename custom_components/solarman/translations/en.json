@@ -9,6 +9,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
+      "invalid_local_ip": "The local IP address is not a valid IPv4 address of this Home Assistant",
+      "listen_port_in_use": "Listening port is already used by another device of this integration",
       "unknown": "Unexpected error"
     },
     "step": {
@@ -40,6 +42,22 @@
               "battery_life_cycle_rating": "Lithium-ion battery expected life cycle rating",
               "mb_slave_id": "Modbus Slave ID (usually 1)"
             }
+          },
+          "experimental_options": {
+            "name": "Experimental options (LSW-5 Transparency)",
+            "description": "Experimental! Only for loggers in the Transparency mode together with the Modbus RTU transport. Solarman Cloud does not work in this mode. Verified only with LSW5BLE_32_0432_1.02-D1.",
+            "data": {
+              "auto_netp": "AT+NETP Auto-Recovery (Experimental)",
+              "netp_mode": "TCP mode of the logger (Experimental)",
+              "listen_port": "Listening port (Experimental)",
+              "local_ip": "Local IP address (Experimental)"
+            },
+            "data_description": {
+              "auto_netp": "Restores the TCP mode of the logger before every connection, without a password. Experimental, only for loggers in the Transparency mode (without Solarman Cloud) and so far verified only with LSW5BLE_32_0432_1.02-D1",
+              "netp_mode": "TCP server: Home Assistant connects to the logger (recommended). TCP client: The logger connects to Home Assistant, available only when the internal URL is configured (Settings > System > Network)",
+              "listen_port": "Port on which Home Assistant waits for the logger, used only in the TCP client mode",
+              "local_ip": "IPv4 address of Home Assistant reachable by the logger, used only in the TCP client mode. Leave empty to detect it automatically, set it when running in Docker"
+            }
           }
         }
       }
@@ -50,6 +68,8 @@
       "cannot_connect": "Failed to connect",
       "invalid_host": "Invalid hostname or IP address",
       "timeout_connect": "Timeout establishing connection",
+      "invalid_local_ip": "The local IP address is not a valid IPv4 address of this Home Assistant",
+      "listen_port_in_use": "Listening port is already used by another device of this integration",
       "unknown": "Unexpected error"
     },
     "step": {
@@ -79,6 +99,22 @@
               "battery_life_cycle_rating": "Lithium-ion battery expected life cycle rating",
               "mb_slave_id": "Modbus Slave ID (usually 1)"
             }
+          },
+          "experimental_options": {
+            "name": "Experimental options (LSW-5 Transparency)",
+            "description": "Experimental! Only for loggers in the Transparency mode together with the Modbus RTU transport. Solarman Cloud does not work in this mode. Verified only with LSW5BLE_32_0432_1.02-D1.",
+            "data": {
+              "auto_netp": "AT+NETP Auto-Recovery (Experimental)",
+              "netp_mode": "TCP mode of the logger (Experimental)",
+              "listen_port": "Listening port (Experimental)",
+              "local_ip": "Local IP address (Experimental)"
+            },
+            "data_description": {
+              "auto_netp": "Restores the TCP mode of the logger before every connection, without a password. Experimental, only for loggers in the Transparency mode (without Solarman Cloud) and so far verified only with LSW5BLE_32_0432_1.02-D1",
+              "netp_mode": "TCP server: Home Assistant connects to the logger (recommended). TCP client: The logger connects to Home Assistant, available only when the internal URL is configured (Settings > System > Network)",
+              "listen_port": "Port on which Home Assistant waits for the logger, used only in the TCP client mode",
+              "local_ip": "IPv4 address of Home Assistant reachable by the logger, used only in the TCP client mode. Leave empty to detect it automatically, set it when running in Docker"
+            }
           }
         }
       }
@@ -92,6 +128,26 @@
         "modbus_tcp": "Modbus TCP",
         "modbus_rtu": "Modbus RTU"
       } 
+    },
+    "netp_mode": {
+      "options": {
+        "server": "TCP server",
+        "client": "TCP client"
+      }
+    }
+  },
+  "issues": {
+    "data_collection": {
+      "title": "{name}: Logger is not in the Transparency mode",
+      "description": "The logger {host} still runs in the \"Data collection\" mode (Solarman V5), but the experimental options require \"Transparency\".\n\nOpen {url} and switch the working mode to \"Transparency\" with the matching baud rate (Solarman Cloud will stop working), or choose \"TCP\" as the transport protocol in the options of the integration."
+    },
+    "baud_rate": {
+      "title": "{name}: Check the baud rate of the logger",
+      "description": "The logger {host} does not deliver any data and uses 115200 baud. Inverters such as Megarevo, Hailei or Deye typically use 9600 baud on RS485.\n\nCheck the baud rate at {url}."
+    },
+    "local_ip_subnet": {
+      "title": "{name}: Logger probably cannot reach Home Assistant",
+      "description": "The detected address {local_ip} of Home Assistant is in a different subnet than the logger {host}, which is typical for Docker.\n\nSet the local IP address manually in the experimental options, or switch the TCP mode of the logger to \"TCP server\"."
     }
   },
   "entity": {
