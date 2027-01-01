@@ -3151,6 +3151,51 @@ parameters:
         registers: [0x02DA]
         icon: "mdi:solar-power-variant"
 
+      # AC Solar - AC coupled power measured by the additional meter (Meter2), 10W
+      - name: "AC Solar L1 Power"
+        l: 1
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        scale: 10
+        rule: 1
+        registers: [0x02AC]
+        icon: "mdi:solar-power-variant"
+
+      - name: "AC Solar L2 Power"
+        l: 2
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        scale: 10
+        rule: 1
+        registers: [0x02AD]
+        icon: "mdi:solar-power-variant"
+
+      - name: "AC Solar L3 Power"
+        l: 3
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        scale: 10
+        rule: 1
+        registers: [0x02AE]
+        icon: "mdi:solar-power-variant"
+
+      - name: "AC Solar Total Power"
+        l: 1
+        description: Combined AC coupled power of all three phases (Meter2)
+        class: "power"
+        state_class: "measurement"
+        uom: "W"
+        scale: 10
+        rule: 1
+        sensors:
+          - registers: [0x02AC]
+          - registers: [0x02AD]
+          - registers: [0x02AE]
+        icon: "mdi:solar-power-variant"
+  
   - group: Battery 1
     via_device: "inverter"
     update_interval: 300
