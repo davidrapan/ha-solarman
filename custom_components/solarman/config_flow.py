@@ -5,6 +5,7 @@ import voluptuous as vol
 from typing import Any
 from logging import getLogger
 from dataclasses import asdict
+from ipaddress import IPv4Address, AddressValueError
 from socket import getaddrinfo, herror, gaierror, timeout
 
 from homeassistant.const import CONF_NAME
@@ -42,11 +43,26 @@ CONFIGURATION_SCHEMA = {
             vol.Optional(CONF_MB_SLAVE_ID, default = DEFAULT_[CONF_MB_SLAVE_ID], description = {SUGGESTED_VALUE: DEFAULT_[CONF_MB_SLAVE_ID]}): cv.positive_int
         }),
         {"collapsed": True}
-    )
+    ),
+    vol.Required(CONF_EXPERIMENTAL_OPTIONS): dict # Replaced in data_schema, depends on configuration of the instance
 }
+
+def experimental_section(hass: HomeAssistant) -> section:
+    # Listening for the logger requires that address of this instance is configured
+    modes = [NETP_MODE_SERVER, NETP_MODE_CLIENT] if hass.config.internal_url else [NETP_MODE_SERVER]
+    return section(
+        vol.Schema({
+            vol.Optional(CONF_AUTO_NETP, default = DEFAULT_[CONF_AUTO_NETP], description = {SUGGESTED_VALUE: DEFAULT_[CONF_AUTO_NETP]}): bool,
+            vol.Optional(CONF_NETP_MODE, default = DEFAULT_[CONF_NETP_MODE], description = {SUGGESTED_VALUE: DEFAULT_[CONF_NETP_MODE]}): SelectSelector(SelectSelectorConfig(options = modes, mode = "dropdown", translation_key = "netp_mode")),
+            vol.Optional(CONF_LISTEN_PORT, default = DEFAULT_[CONF_LISTEN_PORT], description = {SUGGESTED_VALUE: DEFAULT_[CONF_LISTEN_PORT]}): vol.All(vol.Coerce(int), vol.Range(min = 1, max = 65535)),
+            vol.Optional(CONF_LOCAL_IP, default = DEFAULT_[CONF_LOCAL_IP], description = {SUGGESTED_VALUE: DEFAULT_[CONF_LOCAL_IP]}): str
+        }),
+        {"collapsed": True}
+    )
 
 async def data_schema(hass: HomeAssistant, data_schema: dict[str, Any]) -> vol.Schema:
     data_schema[CONF_LOOKUP_FILE] = vol.In([DEFAULT_[CONF_LOOKUP_FILE]] + await async_listdir(hass.config.path(LOOKUP_DIRECTORY_PATH)) + await async_listdir(hass.config.path(LOOKUP_CUSTOM_DIRECTORY_PATH), "custom/"))
+    data_schema[CONF_EXPERIMENTAL_OPTIONS] = experimental_section(hass)
     _LOGGER.debug(f"step_user_data_schema: data_schema: {data_schema}")
     return vol.Schema(data_schema)
 
@@ -70,9 +86,26 @@ def validate_connection(user_input: dict[str, Any]) -> dict[str, Any]:
     _LOGGER.debug(f"validate_connection: validation failed: {user_input}")
     return {"base": error}
 
+def get_listen_port(options: dict[str, Any]) -> int | None:
+    experimental = options.get(CONF_EXPERIMENTAL_OPTIONS, {})
+    if options.get(CONF_TRANSPORT) == "modbus_rtu" and experimental.get(CONF_AUTO_NETP) and experimental.get(CONF_NETP_MODE) == NETP_MODE_CLIENT:
+        return experimental.get(CONF_LISTEN_PORT, DEFAULT_[CONF_LISTEN_PORT])
+    return None
+
+def validate_experimental(hass: HomeAssistant, user_input: dict[str, Any], entry_id: str | None = None) -> dict[str, Any] | None:
+    if local_ip := user_input.get(CONF_EXPERIMENTAL_OPTIONS, {}).get(CONF_LOCAL_IP):
+        try:
+            if (ip := IPv4Address(local_ip)).is_unspecified or ip.is_loopback or ip.is_multicast:
+                return {"base": "invalid_local_ip"}
+        except AddressValueError:
+            return {"base": "invalid_local_ip"}
+    if (port := get_listen_port(user_input)) and any(get_listen_port(entry.options) == port for entry in hass.config_entries.async_entries(DOMAIN) if entry.entry_id != entry_id):
+        return {"base": "listen_port_in_use"}
+    return None
+
 def remove_defaults(user_input: dict[str, Any]):
     for k in list(user_input.keys()):
-        if k == CONF_ADDITIONAL_OPTIONS:
+        if k in (CONF_ADDITIONAL_OPTIONS, CONF_EXPERIMENTAL_OPTIONS):
             for l in list(user_input[k].keys()):
                 if user_input[k][l] == DEFAULT_.get(l):
                     del user_input[k][l]
@@ -138,7 +171,7 @@ class ConfigFlowHandler(ConfigFlow, domain = DOMAIN):
                 else:
                     ip = None
             return self.async_show_form(step_id = "user", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CREATION_SCHEMA | CONFIGURATION_SCHEMA), {CONF_NAME: name, CONF_HOST: ip}))
-        if errors := validate_connection(user_input):
+        if errors := validate_connection(user_input) or validate_experimental(self.hass, user_input):
             return self.async_show_form(step_id = "user", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CREATION_SCHEMA | CONFIGURATION_SCHEMA), user_input), errors = errors)
         return self.async_create_entry(title = user_input[CONF_NAME], data = {}, options = remove_defaults(filter_by_keys(user_input, CONFIGURATION_SCHEMA)))
 
@@ -157,6 +190,6 @@ class OptionsFlowHandler(OptionsFlow):
         _LOGGER.debug(f"OptionsFlowHandler.async_step_init: user_input: {user_input}, current: {self.entry.options}")
         if user_input is None:
             return self.async_show_form(step_id = "init", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CONFIGURATION_SCHEMA), self.entry.options))
-        if errors := validate_connection(user_input):
+        if errors := validate_connection(user_input) or validate_experimental(self.hass, user_input, self.entry.entry_id):
             return self.async_show_form(step_id = "init", data_schema = self.add_suggested_values_to_schema(await data_schema(self.hass, CONFIGURATION_SCHEMA), user_input), errors = errors)
         return self.async_create_entry(data = remove_defaults(user_input))

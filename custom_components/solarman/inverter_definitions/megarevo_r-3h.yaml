@@ -12,6 +12,8 @@
 default:
   update_interval: 10
   digits: 6
+  max_size: 50
+  min_span: 10
 
 parameters:
   - group: PV

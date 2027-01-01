@@ -9,6 +9,8 @@
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_host": "Ungültiger Hostname oder ungültige IP-Adresse",
       "timeout_connect": "Zeitüberschreitung beim Verbindungsaufbau",
+      "invalid_local_ip": "Die lokale IP-Adresse ist keine gültige IPv4-Adresse dieses Home Assistant",
+      "listen_port_in_use": "Der Listener-Port wird bereits von einem anderen Gerät dieser Integration verwendet",
       "unknown": "Unerwarteter Fehler"
     },
     "step": {
@@ -25,6 +27,7 @@
           "name": "Prefix für alle Parameterwerte (nach Belieben zu ändern)",
           "host": "Der Hostname oder die IP-Adresse des Geräts, mit dem eine Verbindung hergestellt werden soll",
           "port": "Der Port (8899) des Geräts, mit dem eine Verbindung hergestellt werden soll",
+          "transport": "Transportprotokoll für die Kommunikation mit dem Gerät",
           "lookup_file": "YAML-Datei mit der Parameter-Definition"
         },
         "sections": {
@@ -39,6 +42,22 @@
               "battery_life_cycle_rating": "Erwartete Lebensdauer der Lithium-Ionen-Batterie",
               "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)"
             }
+          },
+          "experimental_options": {
+            "name": "Experimentelle Optionen (LSW-5 Transparency, Experimental)",
+            "description": "Experimental! Nur für Logger im Transparency-Modus zusammen mit dem Transportprotokoll Modbus RTU. Die Solarman-Cloud funktioniert in diesem Modus nicht. Bisher nur mit LSW5BLE_32_0432_1.02-D1 verifiziert.",
+            "data": {
+              "auto_netp": "Automatisches AT+NETP-Recovery (Experimental)",
+              "netp_mode": "TCP-Modus des Loggers (Experimental)",
+              "listen_port": "Listener-Port (Experimental)",
+              "local_ip": "Lokale IP-Adresse (Experimental)"
+            },
+            "data_description": {
+              "auto_netp": "Stellt vor jedem Verbindungsaufbau den TCP-Modus des Loggers ohne Passwort wieder her. Experimentell, nur für Logger im Transparency-Modus (ohne Solarman-Cloud) und bisher nur mit LSW5BLE_32_0432_1.02-D1 verifiziert",
+              "netp_mode": "TCP-Server: Home Assistant verbindet sich zum Logger (empfohlen). TCP-Client: Der Logger verbindet sich zu Home Assistant, nur verfügbar, wenn die interne URL konfiguriert ist (Einstellungen > System > Netzwerk)",
+              "listen_port": "Port, auf dem Home Assistant auf den Logger wartet, nur im Modus TCP-Client verwendet",
+              "local_ip": "Für den Logger erreichbare IPv4-Adresse von Home Assistant, nur im Modus TCP-Client verwendet. Leer lassen für automatische Ermittlung, bei Betrieb in Docker angeben"
+            }
           }
         }
       }
@@ -49,6 +68,8 @@
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_host": "Ungültiger Hostname oder ungültige IP-Adresse",
       "timeout_connect": "Zeitüberschreitung beim Verbindungsaufbau",
+      "invalid_local_ip": "Die lokale IP-Adresse ist keine gültige IPv4-Adresse dieses Home Assistant",
+      "listen_port_in_use": "Der Listener-Port wird bereits von einem anderen Gerät dieser Integration verwendet",
       "unknown": "Unerwarteter Fehler"
     },
     "step": {
@@ -63,6 +84,7 @@
         "data_description": {
           "host": "Der Hostname oder die IP-Adresse des Geräts, mit dem eine Verbindung hergestellt werden soll",
           "port": "Der Port (8899) des Geräts, mit dem eine Verbindung hergestellt werden soll",
+          "transport": "Transportprotokoll für die Kommunikation mit dem Gerät",
           "lookup_file": "YAML-Datei mit der Parameter-Definition"
         },
         "sections": {
@@ -77,6 +99,22 @@
               "battery_life_cycle_rating": "Erwartete Lebensdauer der Lithium-Ionen-Batterie",
               "mb_slave_id": "Modbus-Slave-ID (normalerweise 1)"
             }
+          },
+          "experimental_options": {
+            "name": "Experimentelle Optionen (LSW-5 Transparency, Experimental)",
+            "description": "Experimental! Nur für Logger im Transparency-Modus zusammen mit dem Transportprotokoll Modbus RTU. Die Solarman-Cloud funktioniert in diesem Modus nicht. Bisher nur mit LSW5BLE_32_0432_1.02-D1 verifiziert.",
+            "data": {
+              "auto_netp": "Automatisches AT+NETP-Recovery (Experimental)",
+              "netp_mode": "TCP-Modus des Loggers (Experimental)",
+              "listen_port": "Listener-Port (Experimental)",
+              "local_ip": "Lokale IP-Adresse (Experimental)"
+            },
+            "data_description": {
+              "auto_netp": "Stellt vor jedem Verbindungsaufbau den TCP-Modus des Loggers ohne Passwort wieder her. Experimentell, nur für Logger im Transparency-Modus (ohne Solarman-Cloud) und bisher nur mit LSW5BLE_32_0432_1.02-D1 verifiziert",
+              "netp_mode": "TCP-Server: Home Assistant verbindet sich zum Logger (empfohlen). TCP-Client: Der Logger verbindet sich zu Home Assistant, nur verfügbar, wenn die interne URL konfiguriert ist (Einstellungen > System > Netzwerk)",
+              "listen_port": "Port, auf dem Home Assistant auf den Logger wartet, nur im Modus TCP-Client verwendet",
+              "local_ip": "Für den Logger erreichbare IPv4-Adresse von Home Assistant, nur im Modus TCP-Client verwendet. Leer lassen für automatische Ermittlung, bei Betrieb in Docker angeben"
+            }
           }
         }
       }
@@ -90,6 +128,26 @@
         "modbus_tcp": "Modbus TCP",
         "modbus_rtu": "Modbus RTU"
       } 
+    },
+    "netp_mode": {
+      "options": {
+        "server": "TCP-Server",
+        "client": "TCP-Client"
+      }
+    }
+  },
+  "issues": {
+    "data_collection": {
+      "title": "{name}: Logger ist nicht im Transparency-Modus",
+      "description": "Der Logger {host} läuft noch im Modus „Data collection“ (Solarman V5), die experimentellen Optionen benötigen jedoch „Transparency“.\n\nBitte unter {url} auf „Transparency“ und die passende Baudrate umstellen (die Solarman-Cloud funktioniert dann nicht mehr) oder in den Optionen der Integration als Transportprotokoll „TCP“ wählen."
+    },
+    "baud_rate": {
+      "title": "{name}: Baudrate des Loggers prüfen",
+      "description": "Der Logger {host} liefert keine Daten und verwendet 115200 Baud. Wechselrichter wie Megarevo, Hailei oder Deye nutzen auf RS485 typischerweise 9600 Baud.\n\nBitte die Baudrate unter {url} prüfen."
+    },
+    "local_ip_subnet": {
+      "title": "{name}: Logger kann Home Assistant vermutlich nicht erreichen",
+      "description": "Die ermittelte Adresse {local_ip} von Home Assistant liegt in einem anderen Subnetz als der Logger {host}, typisch für Docker.\n\nBitte die lokale IP-Adresse in den experimentellen Optionen manuell angeben oder den TCP-Modus des Loggers auf „TCP-Server“ umstellen."
     }
   },
   "entity": {

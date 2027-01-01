@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue, async_delete_issue
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import *
@@ -15,9 +16,17 @@ from .provider import ConfigurationProvider
 
 _LOGGER = getLogger(__name__)
 
+def sync_issues(hass: HomeAssistant, entry_id: str, findings: dict[str, dict[str, str]]):
+    for issue in ISSUES:
+        if issue in findings:
+            async_create_issue(hass, DOMAIN, f"{issue}_{entry_id}", is_fixable = False, severity = IssueSeverity.WARNING, translation_key = issue, translation_placeholders = findings[issue])
+        else:
+            async_delete_issue(hass, DOMAIN, f"{issue}_{entry_id}")
+
 class Coordinator(DataUpdateCoordinator[dict[str, tuple[int | float | str | list, int | float | None]]]):
     def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry[Coordinator]):
         self.device = Device(ConfigurationProvider(hass, config_entry))
+        self._findings = None
         super().__init__(hass, _LOGGER, config_entry = config_entry, name = "", update_interval = TIMINGS_UPDATE_INTERVAL, always_update = False)
 
     @DataUpdateCoordinator.update_interval.setter
@@ -42,22 +51,39 @@ class Coordinator(DataUpdateCoordinator[dict[str, tuple[int | float | str | list
         self._counter = count(0, int(value))
         self._counter_value = next(self._counter)
 
+    def _report(self, findings: dict[str, dict[str, str]]):
+        if findings != self._findings:
+            self._findings = findings
+            sync_issues(self.hass, self.config_entry.entry_id, findings)
+
+    def _report_failure(self):
+        if self.device.findings: # Otherwise keep what is already known
+            self._report(self.device.findings)
+
     async def _async_setup(self):
         await super()._async_setup()
         try:
             await self.device.setup()
         except TimeoutError:
+            self._report_failure()
             raise
         except Exception as e:
+            self._report_failure()
             raise UpdateFailed(strepr(e)) from e
 
     async def _async_update_data(self):
         try:
-            return await self.device.get(self.counter)
+            result = await self.device.get(self.counter)
         except TimeoutError:
+            self._report_failure()
             raise
         except Exception as e:
+            self._report_failure()
             raise UpdateFailed(strepr(e)) from e
+        if self.device.state.value > 0:
+            self.device.findings = {}
+            self._report({})
+        return result
 
     def _async_refresh_finished(self):
         super()._async_refresh_finished()

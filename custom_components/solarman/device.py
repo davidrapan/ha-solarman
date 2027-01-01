@@ -1,10 +1,14 @@
+from math import inf
+from time import monotonic
 from logging import getLogger
 from datetime import datetime, timedelta
 
 from .const import *
 from .common import *
 from .provider import *
-from .pysolarman import Solarman
+from .pysolarman import Solarman, FrameError
+from .pysolarman.diagnosis import Finding, async_diagnose
+from .pysolarman.transparency import async_resolve
 
 _LOGGER = getLogger(__name__)
 
@@ -41,13 +45,17 @@ class Device():
         self.modbus: Solarman | None = None
         self.state = DeviceState()
         self.info = {}
+        self.findings: dict[str, dict[str, str]] = {}
+        self._diagnose_at = -inf
 
     async def setup(self):
         try:
             self.endpoint = await EndPointProvider(self.config).init()
-            self.modbus = Solarman(*self.endpoint.connection)
+            self.modbus = Solarman(*self.endpoint.connection, experimental = self.endpoint.experimental)
             self.profile = await ProfileProvider(self.config, self.endpoint).init(self.get)
         except Exception as e:
+            if self.modbus:
+                await self.modbus.close(final = True)
             raise type(e)(f"{"Timeout" if (x := isinstance(e, TimeoutError)) else "Error"} setuping {self.config.name}{"" if x else f": {strepr(e)}"}") from e
         else:
             self.state.update(True)
@@ -58,8 +66,29 @@ class Device():
 
     async def shutdown(self):
         self.state.value = -1
+        self._diagnose_at = inf
         if self.modbus:
-            await self.modbus.close()
+            await self.modbus.close(final = True)
+
+    async def diagnose(self):
+        """Find out why the logger does not answer, only for the experimental options and with closed connection."""
+        if not self.endpoint.experimental or monotonic() < self._diagnose_at:
+            return
+        self._diagnose_at = monotonic() + DIAGNOSIS_INTERVAL
+        host, findings = self.endpoint.host, {}
+        if local_ip := self.endpoint.foreign_local_ip:
+            findings[ISSUE_LOCAL_IP_SUBNET] = {"local_ip": local_ip}
+        try:
+            match await async_diagnose(await async_resolve(host), self.endpoint.mb_slave_id, self.endpoint.netp_mode == NETP_MODE_CLIENT):
+                case Finding.DATA_COLLECTION:
+                    findings[ISSUE_DATA_COLLECTION] = {"url": (url := f"http://{host}/config_hide.html")}
+                    _LOGGER.warning(f"[{host}] Logger still runs in 'Data collection' mode (Solarman V5). Switch it to 'Transparency' with matching baud rate at {url} or choose 'TCP' as transport")
+                case Finding.BAUD_RATE:
+                    findings[ISSUE_BAUD_RATE] = {"url": (url := f"http://{host}/config_hide.html")}
+                    _LOGGER.warning(f"[{host}] Logger uses 115200 baud but inverters typically need 9600 on RS485. Check the baud rate at {url}")
+        except OSError as e:
+            _LOGGER.debug(f"[{host}] Diagnosis failed: {e!r}")
+        self.findings = {k: v | {"name": self.config.name, "host": host} for k, v in findings.items()}
 
     async def execute(self, code, address, **kwargs):
         _LOGGER.debug(f"[{self.endpoint.host}] Request {code:02} ❘ 0x{code:02X} ~ {address:04} ❘ 0x{address:04X}: {kwargs}")
@@ -94,8 +123,10 @@ class Device():
         except Exception as e:
             if self.state.update(exception = e) or runtime == 0:
                 await self.modbus.close()
-                if self.profile.parser:
+                if self.profile and self.profile.parser:
                     self.profile.parser.reset()
+                if isinstance(e, (OSError, FrameError)):
+                    await self.diagnose()
                 raise
             _LOGGER.debug(f"[{self.endpoint.host}] {"Timeout" if (x := isinstance(e, TimeoutError)) else "Error"} fetching {self.config.name} data{"" if x else f": {strepr(e)}"}")
 

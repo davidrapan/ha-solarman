@@ -33,6 +33,19 @@ CONF_PACK = "pack"
 CONF_BATTERY_NOMINAL_VOLTAGE = "battery_nominal_voltage"
 CONF_BATTERY_LIFE_CYCLE_RATING = "battery_life_cycle_rating"
 CONF_MB_SLAVE_ID = "mb_slave_id"
+CONF_EXPERIMENTAL_OPTIONS = "experimental_options"
+CONF_AUTO_NETP = "auto_netp"
+CONF_NETP_MODE = "netp_mode"
+CONF_LISTEN_PORT = "listen_port"
+CONF_LOCAL_IP = "local_ip"
+
+NETP_MODE_SERVER = "server"
+NETP_MODE_CLIENT = "client"
+
+ISSUE_DATA_COLLECTION = "data_collection"
+ISSUE_BAUD_RATE = "baud_rate"
+ISSUE_LOCAL_IP_SUBNET = "local_ip_subnet"
+ISSUES = (ISSUE_DATA_COLLECTION, ISSUE_BAUD_RATE, ISSUE_LOCAL_IP_SUBNET)
 
 OLD_ = { "name": "name", "serial": "inverter_serial", "sn": "serial", "sn": "sn", CONF_HOST: "inverter_host", CONF_PORT: "inverter_port" }
 
@@ -65,6 +78,10 @@ DEFAULT_ = {
     CONF_PACK: -1,
     CONF_BATTERY_NOMINAL_VOLTAGE: 48,
     CONF_BATTERY_LIFE_CYCLE_RATING: 6000,
+    CONF_AUTO_NETP: False,
+    CONF_NETP_MODE: NETP_MODE_SERVER,
+    CONF_LISTEN_PORT: 10000,
+    CONF_LOCAL_IP: "",
     UPDATE_INTERVAL: 60,
     IS_SINGLE_CODE: False,
     REGISTERS_CODE: 0x03,
@@ -132,6 +149,8 @@ SERVICES_PARAM_REGISTER = "register"
 SERVICES_PARAM_QUANTITY = "quantity"
 DEPRECATION_SERVICE_WRITE_SINGLE_REGISTER = "write_holding_register"
 DEPRECATION_SERVICE_WRITE_MULTIPLE_REGISTERS = "write_multiple_holding_registers"
+
+DIAGNOSIS_INTERVAL = 300
 
 DATETIME_FORMAT = "%y/%m/%d %H:%M:%S"
 TIME_FORMAT = "%H:%M"
