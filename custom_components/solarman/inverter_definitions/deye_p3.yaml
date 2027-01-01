@@ -2239,6 +2239,39 @@ parameters:
         registers: [0x025F, 0x02BF]
         icon: "mdi:transmission-tower"
 
+      # 714 INV phaseA reactive power S16bit
+      - name: "Internal CT1 reactive power"
+        l: 1
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02C9]
+        icon: "mdi:transmission-tower"
+        scale: 10
+
+      # 715 INV phaseB reactive power S16bit
+      - name: "Internal CT2 reactive power"
+        l: 2
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02CA]
+        icon: "mdi:transmission-tower"
+        scale: 10
+
+      # 716 INV phaseC reactive power S16bit
+      - name: "Internal CT3 reactive power"
+        l: 3
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02CB]
+        icon: "mdi:transmission-tower"
+        scale: 10
+
       - name: "Grid Frequency"
         l: 1
         class: "frequency"
@@ -2408,6 +2441,39 @@ parameters:
         registers: [0x0271, 0x02B2]
         icon: "mdi:transmission-tower"
         attributes: [inverse]
+
+      # 710 Grid phaseA reactive power S16bit
+      - name: "Grid L1 reactive power"
+        l: 1
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02C6]
+        icon: "mdi:transmission-tower"
+        scale: 10
+
+      # 711 Grid phaseB reactive power S16bit
+      - name: "Grid L2 reactive power"
+        l: 2
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02C7]
+        icon: "mdi:transmission-tower"
+        scale: 10
+
+      # 712 Grid phaseC reactive power S16bit
+      - name: "Grid L3 reactive power"
+        l: 3
+        class: "power"
+        state_class: "measurement"
+        uom: "VAr"
+        rule: 2
+        registers: [0x02C8]
+        icon: "mdi:transmission-tower"
+        scale: 10
 
   - group: Output
     update_interval: 5
