@@ -26,7 +26,12 @@ class DiscoveryProtocol(asyncio.DatagramProtocol):
                 transport.sendto(message, (address, DISCOVERY_PORT))
 
     def datagram_received(self, data, addr):
-        if len(d := data.decode().split(',')) == 3:
+        try:
+            d = data.decode().split(',')
+        except UnicodeDecodeError:
+            _LOGGER.debug(f"DiscoveryProtocol: Ignoring non-text reply from {addr}")
+            return
+        if len(d) == 3:
             _LOGGER.debug(f"DiscoveryProtocol: [{d[0]}, {d[1]}, {d[2]}] from {addr}")
             for r in self.responses:
                 r.put_nowait({"ip": d[0], "mac": d[1], "hostname": d[2]})
